@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/v1/responses",
+  "headers": [
+    [
+      "content-type",
+      "application/json"
+    ],
+    [
+      "x-codex-turn-metadata",
+      "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+    ],
+    [
+      "session_id",
+      "fixture-codex-session-a"
+    ]
+  ],
+  "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+}

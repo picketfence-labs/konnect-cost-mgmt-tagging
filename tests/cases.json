@@ -1,0 +1,3339 @@
+{
+  "format_version": 1,
+  "status": "準備済み・Policyの動作は未実行",
+  "requirements": {
+    "R-CLIENT": "対象クライアントを単独又はallで選択する",
+    "R-SWITCH": "機能をbooleanで切り替え、無効な機能は処理しない",
+    "R-EXISTING": "既存Projectを優先し、Project解析・本文読取をスキップする",
+    "R-NATIVE": "Claude/Codexのネイティブ情報だけからpathを取り出す",
+    "R-WORKTREE": "OrcaのWorktree境界から名前を導出し、対応表を必須にしない",
+    "R-ISOLATION": "複数セッション・モデルを正しく集計し、要求間で値を引き継がない",
+    "R-FAILOPEN": "解析不能・PDK例外でも任意タグ付けのために要求を失敗させない",
+    "R-PHASE": "両clientをglobal rewriteでAttributionより前に処理する",
+    "R-INTEGRITY": "本文・SSE・認証・ネイティブ帰属情報を維持する",
+    "R-DISTRIBUTION": "共通実装をDP設置型とStreaming型で配布・検証する",
+    "R-LIVE": "Local AI Gateway 2.3.2へのStreaming適用とCostイベントを確認する",
+    "R-RECOVERY": "更新・方式切替・復旧・一時資源の撤去を検証する",
+    "R-RELEASE": "パッケージ・版・checksum・MIT・公開内容を検証する",
+    "R-EXTENSION": "追加client/featureの拡張が既存の選択と独立性を壊さない"
+  },
+  "cases": [
+    {
+      "id": "SEL-01",
+      "title": "Claude単独指定でClaudeを処理",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "claude-code",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/claude-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "SEL-02",
+      "title": "Claude単独指定でCodexをスキップ",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "claude-code",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SEL-03",
+      "title": "Codex単独指定でCodexを処理",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "codex",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "SEL-04",
+      "title": "Codex単独指定でClaudeをスキップ",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "codex",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/claude-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SEL-05",
+      "title": "allでClaudeを処理",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/claude-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "SEL-06",
+      "title": "allでCodexを処理",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "SEL-07",
+      "title": "未知clientの任意cwdをネイティブ情報と誤認しない",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT",
+        "R-NATIVE",
+        "R-EXTENSION"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "user-agent",
+              "fixture-unknown-client"
+            ]
+          ],
+          "body": "{\"cwd\": \"/home/fixture/orca/workspaces/example-repo/project-a\", \"project\": \"project-a\"}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SEL-08",
+      "title": "両clientの矛盾するnative情報を持つ要求は欠測",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\": {\"/home/fixture/orca/workspaces/example-repo/project-b\": {}}}"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SW-01",
+      "title": "Orca機能無効でClaudeを解析しない",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": false
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/claude-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SW-02",
+      "title": "Orca機能無効でCodexを解析しない",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": false
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SW-03",
+      "title": "機能設定省略は既定の無効として扱う",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {},
+      "requests": [
+        {
+          "fixture": "fixtures/claude-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SW-04",
+      "title": "client省略時は既定のallで処理",
+      "kind": "request",
+      "requirements": [
+        "R-CLIENT"
+      ],
+      "status": "not_run",
+      "config": {
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "CFG-01",
+      "title": "未知clientを配備前に拒否",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "fixture-unknown",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      },
+      "note": "既知の設定だけを受け付ける設定検証の期待値。稼働CPへ不正設定を送って試さない。"
+    },
+    {
+      "id": "CFG-02",
+      "title": "booleanの代わりの文字列を拒否",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": "false"
+        }
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      },
+      "note": "既知の設定だけを受け付ける設定検証の期待値。稼働CPへ不正設定を送って試さない。"
+    },
+    {
+      "id": "CFG-03",
+      "title": "未知featureを暗黙に有効化しない",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "fixture_unknown": true
+        }
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      },
+      "note": "既知の設定だけを受け付ける設定検証の期待値。稼働CPへ不正設定を送って試さない。"
+    },
+    {
+      "id": "CFG-04",
+      "title": "上書き用の廃止設定を拒否",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "preserve_existing_project": false
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      },
+      "note": "既知の設定だけを受け付ける設定検証の期待値。稼働CPへ不正設定を送って試さない。"
+    },
+    {
+      "id": "CFG-05",
+      "title": "個別対応表の旧設定を拒否",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH"
+      ],
+      "status": "not_run",
+      "config": {
+        "orca": {
+          "projects": []
+        }
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      },
+      "note": "既知の設定だけを受け付ける設定検証の期待値。稼働CPへ不正設定を送って試さない。"
+    },
+    {
+      "id": "EX-01",
+      "title": "Claudeで明示Projectを優先",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-02",
+      "title": "Codexで明示Projectを優先",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-03",
+      "title": "空の既存Projectも変更しない",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "ai-cost-project",
+              ""
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            ""
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-04",
+      "title": "Projectヘッダー名の大文字小文字を区別しない",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "AI-Cost-Project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-05",
+      "title": "重複した既存Projectを修復・上書きしない",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "ai-cost-project",
+              "caller-a"
+            ],
+            [
+              "ai-cost-project",
+              "caller-b"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-a",
+            "caller-b"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-06",
+      "title": "空白だけの既存Projectも変更しない",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "ai-cost-project",
+              "   "
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "   "
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-07",
+      "title": "既存Projectがあれば不正JSON本文でも解析しない",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-08",
+      "title": "既存Projectがあれば壊れたCodexメタデータも解析しない",
+      "kind": "request",
+      "requirements": [
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "CDX-01",
+      "title": "Codexの単一Workspaceから配下を除いてWorktreeを選ぶ",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a/src\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "CDX-02",
+      "title": "異なる複数Workspaceは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\": {\"/home/fixture/orca/workspaces/example-repo/project-a\": {}, \"/home/fixture/orca/workspaces/example-repo/project-b\": {}}}"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CDX-03",
+      "title": "workspaces欠落の補助要求は欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"request_kind\": \"prewarm\"}"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CDX-04",
+      "title": "空workspacesは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{}}"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CDX-05",
+      "title": "不正JSONヘッダーは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CDX-06",
+      "title": "nullメタデータは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "null"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CDX-07",
+      "title": "Workspace値の型違いは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\": {\"/home/fixture/orca/workspaces/example-repo/project-a\": \"invalid\"}}"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CDX-08",
+      "title": "重複メタデータヘッダーは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-01",
+      "title": "文字列contentから抽出",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "CLA-02",
+      "title": "配下cwdでもWorktree名を選ぶ",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a/src/deep\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "CLA-03",
+      "title": "後続メッセージへ移動した環境を抽出",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":\"合成試験入力\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "CLA-04",
+      "title": "同じ環境の重複は同じProject",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "CLA-05",
+      "title": "矛盾する環境候補は欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"},{\"role\":\"user\",\"content\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-b\\n - Is a git repository: true\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-06",
+      "title": "引用文中の環境例を採らない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":\"以下は引用した例です。\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-07",
+      "title": "会話履歴ファイルのパスから推測しない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Transcript: /home/fixture/orca/workspaces/example-repo/project-a/history.jsonl\"},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-08",
+      "title": "tool_result内の環境文字列を採らない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"fixture-tool\",\"content\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-09",
+      "title": "不正JSON本文でタグ付けだけを失敗扱いにする",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-10",
+      "title": "cwd行がない環境は欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":\"# Environment\\nYou have been invoked in the following environment:\\n - Platform: fixture\"},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "CLA-11",
+      "title": "native sessionだけの補助要求は欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-01",
+      "title": "Orca外のパスは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/srv/worktrees/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "title": "orcaに似たディレクトリ名を誤認しない",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/myorca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "title": "相対パスは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "title": "Worktree名がないパスは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "title": "親参照を含むパスは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a/../project-b\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "title": "ドット区間を含むパスは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a/./src\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-07",
+      "title": "重複区切りは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces//example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-08",
+      "title": "制御文字を含むパスは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\\u0000\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-09",
+      "title": "複数のOrca境界候補は推測しない",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a/orca/workspaces/other-repo/project-b\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "PATH-10",
+      "title": "日本語を含む有効なWorktree名を維持",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/案件-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "案件-a"
+        }
+      ]
+    },
+    {
+      "id": "PATH-11",
+      "title": "別repoでも同じWorktree名は同じProject",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/other-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "PATH-12",
+      "title": "パス中の見た目がエンコードされた文字を勝手に復号しない",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project%2Fa\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project%2Fa"
+        }
+      ]
+    },
+    {
+      "id": "PATH-13",
+      "title": "過大なWorktree名を短縮して別Projectにしない",
+      "kind": "request",
+      "requirements": [
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "SEQ-01",
+      "title": "同じWorktreeの別session・別modelは同じProject",
+      "kind": "request",
+      "requirements": [
+        "R-ISOLATION"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-model-a\",\"input\":\"合成試験入力\",\"stream\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-session-b"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-model-b\",\"input\":\"合成試験入力\",\"stream\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-session-c"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-model-c\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        },
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        },
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "SEQ-02",
+      "title": "同じsessionの後続要求に環境がなくても前値を再利用しない",
+      "kind": "request",
+      "requirements": [
+        "R-ISOLATION",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[]}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-claude-code-session-id",
+              "fixture-claude-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-b\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        },
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        },
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-b"
+        }
+      ]
+    },
+    {
+      "id": "SEQ-03",
+      "title": "異なるWorktreeの要求を交互に処理しても混同しない",
+      "kind": "request",
+      "requirements": [
+        "R-ISOLATION"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-b\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
+            ],
+            [
+              "session_id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-codex-model\",\"input\":\"合成試験入力\",\"stream\":false}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        },
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-b"
+        },
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "ERR-01",
+      "title": "本文PDKの例外で追加の応答エラーを返さない",
+      "kind": "request",
+      "requirements": [
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/claude-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ],
+      "note": "単体試験用PDKで指定位置に例外を注入する。壊れた設定を稼働DPへ配備する試験ではない。",
+      "faults": [
+        "read_body:before_read"
+      ]
+    },
+    {
+      "id": "ERR-02",
+      "title": "ヘッダーPDKの例外で追加の応答エラーを返さない",
+      "kind": "request",
+      "requirements": [
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ],
+      "note": "単体試験用PDKで指定位置に例外を注入する。壊れた設定を稼働DPへ配備する試験ではない。",
+      "faults": [
+        "read_headers:before_read"
+      ]
+    },
+    {
+      "id": "ERR-03",
+      "title": "Project出力PDKの変更前例外で要求を失敗させない",
+      "kind": "request",
+      "requirements": [
+        "R-FAILOPEN"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "fixture": "fixtures/codex-main.json"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ],
+      "note": "単体試験用PDKで指定位置に例外を注入する。壊れた設定を稼働DPへ配備する試験ではない。",
+      "faults": [
+        "set_header:before_write"
+      ]
+    }
+  ],
+  "integration_cases": [
+    {
+      "id": "GW-01",
+      "title": "両配布形式を2.3.2のstrictでロード",
+      "kind": "integration",
+      "requirements": [
+        "R-DISTRIBUTION"
+      ],
+      "status": "not_run",
+      "environment": "隔離AI Gateway 2.3.2",
+      "steps": [
+        "同じreleaseのinstalled版とStreaming形式を別々の一時DPへ用意する",
+        "schema/handler/configの検証と起動を行う"
+      ],
+      "expected": [
+        "effective sandboxがstrict",
+        "両形式の機能ケースが同じ結果",
+        "外部module・timer・独自file I/Oに依存しない"
+      ],
+      "evidence": [
+        "image digest",
+        "handler/schema hash",
+        "有効設定の非秘密値",
+        "ケース別結果"
+      ],
+      "cleanup": "自分が作った一時DPのみ終了・削除"
+    },
+    {
+      "id": "GW-02",
+      "title": "両clientのglobal rewriteとAttributionの順序",
+      "kind": "integration",
+      "requirements": [
+        "R-PHASE",
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "隔離AI Gateway 2.3.2の本物AI経路",
+      "steps": [
+        "同じ合成要求を両client形式で送る",
+        "rewrite内でAttributionより前のProject入力と最終Costタグを照合する"
+      ],
+      "expected": [
+        "両clientが同じrewriteで実行",
+        "Attributionがproject-aを取得",
+        "明示capture adapterだけの成功で代替しない"
+      ],
+      "evidence": [
+        "phase順序の記録",
+        "request ID",
+        "最終タグ",
+        "配布したコードhash"
+      ],
+      "cleanup": "試験条件と一時資源を撤去"
+    },
+    {
+      "id": "GW-03",
+      "title": "既存Projectとネイティブ帰属・認証を維持",
+      "kind": "integration",
+      "requirements": [
+        "R-EXISTING",
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "隔離DP、後にLocal AI Gateway",
+      "steps": [
+        "Policy適用前後で同じ明示Project付き要求と認証失敗要求を比較する",
+        "既存Project・native session・agent情報・認証結果を照合する"
+      ],
+      "expected": [
+        "既存Projectが一致",
+        "認証済み主体とnative帰属が不変",
+        "認証失敗を成功に変えず追加の500を発生させない"
+      ],
+      "evidence": [
+        "基準応答と比較応答",
+        "サニタイズしたタグ差分",
+        "EX群の本文未読カウンター結果"
+      ],
+      "cleanup": "既存認証設定を変えず試験条件を撤去"
+    },
+    {
+      "id": "GW-04",
+      "title": "大きな本文とGateway上限境界",
+      "kind": "integration",
+      "requirements": [
+        "R-EXISTING",
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "隔離AI Gateway 2.3.2",
+      "steps": [
+        "実設定から上限Bを確認し、B-1/B/B+1 byteの合成本文を生成する",
+        "機能有効/無効/既存Projectありで比較する。現行32MiB条件も記録する"
+      ],
+      "expected": [
+        "受理された本文の上流hashが元byte列と一致",
+        "上限超過の扱いはPolicyなしのGatewayと同じ",
+        "無効/既存Projectありの未読は契約試験のカウンターでも確認"
+      ],
+      "evidence": [
+        "Bの設定値",
+        "生成bodyのbyte長/hash",
+        "応答",
+        "契約試験結果"
+      ],
+      "cleanup": "大きな生成bodyを公開repoへ追加しない"
+    },
+    {
+      "id": "GW-05",
+      "title": "SSEとツール往復の内容・順序を維持",
+      "kind": "integration",
+      "requirements": [
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "隔離DPの模擬SSE上流",
+      "steps": [
+        "start/複数delta/tool-use/stopを分割して返す",
+        "Policyなしと両clientの有効/無効を比較する"
+      ],
+      "expected": [
+        "イベント・chunkの順序と内容が不変",
+        "client切断・上流エラー時の扱いを悪化させない"
+      ],
+      "evidence": [
+        "合成SSE列",
+        "受信列のhash/順序",
+        "初回chunk時刻"
+      ],
+      "cleanup": "模擬上流と試験接続を終了"
+    },
+    {
+      "id": "GW-06",
+      "title": "継続・compact・resume・model変更の実要求",
+      "kind": "integration",
+      "requirements": [
+        "R-NATIVE",
+        "R-ISOLATION"
+      ],
+      "status": "not_run",
+      "environment": "ローカル模擬上流と対象版の実client",
+      "steps": [
+        "初回/継続/tool後続/compact後/resume後/model変更/補助要求を有限回確認する",
+        "各要求のnative情報の有無と期待Projectを照合する"
+      ],
+      "expected": [
+        "情報ありは正しいWorktree",
+        "情報なしは既存Project又は欠測で、他要求の値を使わない",
+        "欠測の要求種別と件数を隠さず全要求対応と断定しない"
+      ],
+      "evidence": [
+        "client版",
+        "要求種別とrequest ID",
+        "入力形状の要約",
+        "結果と欠測理由"
+      ],
+      "cleanup": "client子processと模擬上流を終了"
+    },
+    {
+      "id": "GW-07",
+      "title": "複数sessionとWorktreeの同時要求",
+      "kind": "integration",
+      "requirements": [
+        "R-ISOLATION"
+      ],
+      "status": "not_run",
+      "environment": "隔離DP、後にLocal AI Gateway",
+      "steps": [
+        "同じWorktreeの複数session/modelと異なるWorktreeを並行させる",
+        "要求ごとの期待Projectを照合する"
+      ],
+      "expected": [
+        "同Worktreeは集約",
+        "異なるWorktreeは混同せず、欠測要求へ値が漏れない"
+      ],
+      "evidence": [
+        "合成request IDと期待値の一覧",
+        "実際のタグ"
+      ],
+      "cleanup": "試験接続を終了し常駐負荷を残さない"
+    },
+    {
+      "id": "GW-08",
+      "title": "診断ログとCostタグに原文を漏らさない",
+      "kind": "integration",
+      "requirements": [
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "隔離AI Gateway 2.3.2",
+      "steps": [
+        "合成の識別文字列をbody/pathへ入れ、成功/欠測/例外を起こす",
+        "追加されたPolicyログとCostタグを確認する"
+      ],
+      "expected": [
+        "Project名以外のpath原文・会話本文を追加出力しない",
+        "例外でも本文をログへ含めない"
+      ],
+      "evidence": [
+        "サニタイズした追加ログ",
+        "タグのキーと合成値"
+      ],
+      "cleanup": "試験ログの取扱いを記録して一時資源を終了"
+    },
+    {
+      "id": "GW-09",
+      "title": "本文解析負荷を実測して報告",
+      "kind": "integration",
+      "requirements": [
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "隔離AI Gateway 2.3.2",
+      "steps": [
+        "通常本文と32MiB本文でPolicyなし/有効/無効/既存Projectありを同条件で比較する",
+        "warm-up後に時間・TTFT・RSSとworker条件を記録する"
+      ],
+      "expected": [
+        "機能の正しさと未読条件を満たす",
+        "計測値を報告し、未合意の性能SLOを後付けして合格扱いにしない"
+      ],
+      "evidence": [
+        "各標本",
+        "worker/buffer条件",
+        "CPU/時間/RSSの取得可否"
+      ],
+      "cleanup": "負荷processを停止"
+    },
+    {
+      "id": "PKG-01",
+      "title": "同一releaseから両配布物を生成",
+      "kind": "integration",
+      "requirements": [
+        "R-RELEASE",
+        "R-DISTRIBUTION"
+      ],
+      "status": "not_run",
+      "environment": "ローカル又はCI",
+      "steps": [
+        "一つのcommitからLuaRocks/source archive/schema/handlerを生成",
+        "version/hash/同一内容/MIT/秘密なしを検証する"
+      ],
+      "expected": [
+        "両形式の実装が一致",
+        "成果物から版とcommitを追跡可能",
+        "LICENSEと著作権表示を含む"
+      ],
+      "evidence": [
+        "成果物一覧",
+        "SHA-256",
+        "VERSION/rockspec/tag",
+        "scan結果"
+      ],
+      "cleanup": "生成物をソースとして誤commitしない"
+    },
+    {
+      "id": "PKG-02",
+      "title": "生成パッケージを各DPへ設置して試験",
+      "kind": "integration",
+      "requirements": [
+        "R-DISTRIBUTION"
+      ],
+      "status": "not_run",
+      "environment": "隔離DP",
+      "steps": [
+        "生成した実パッケージを設置しKONG_PLUGINSで有効化する",
+        "設定/要求ケースを実行する"
+      ],
+      "expected": [
+        "手動配置した別ファイルで代替しない",
+        "導入版と期待結果が一致"
+      ],
+      "evidence": [
+        "package hash",
+        "ロード版",
+        "ケース結果"
+      ],
+      "cleanup": "一時DPを終了・削除"
+    },
+    {
+      "id": "STR-01",
+      "title": "CP登録からDP到着までのStreaming配布",
+      "kind": "integration",
+      "requirements": [
+        "R-DISTRIBUTION",
+        "R-LIVE"
+      ],
+      "status": "not_run",
+      "environment": "隔離CP/DP、後にLocal AI Gateway",
+      "steps": [
+        "固定版schema/handlerを登録しPolicyを設定する",
+        "CP保存値・DP反映・要求の効果を照合する"
+      ],
+      "expected": [
+        "API成功だけではなく対象DPで新コードが動く",
+        "対象外DPやPolicyを更新しない"
+      ],
+      "evidence": [
+        "登録IDとscope",
+        "hashと同期状態",
+        "request IDと結果"
+      ],
+      "cleanup": "所有する試験参照だけを解除・撤去"
+    },
+    {
+      "id": "STR-02",
+      "title": "不正成果物・不正設定を配備前に検出",
+      "kind": "integration",
+      "requirements": [
+        "R-DISTRIBUTION",
+        "R-RECOVERY"
+      ],
+      "status": "not_run",
+      "environment": "隔離環境のみ",
+      "steps": [
+        "不正Lua/不正schema/型違いconfig/streaming無効を隔離環境で検証する"
+      ],
+      "expected": [
+        "不適合を検出し稼働CPへ送らない",
+        "稼働全体の設定拒否を障害注入の方法にしない"
+      ],
+      "evidence": [
+        "期待した拒否箇所",
+        "検証結果",
+        "稼働未送信の記録"
+      ],
+      "cleanup": "不正候補をrelease資産から除外"
+    },
+    {
+      "id": "LIVE-01",
+      "title": "Local AI Gateway適用前の基準と復旧元",
+      "kind": "integration",
+      "requirements": [
+        "R-LIVE",
+        "R-RECOVERY"
+      ],
+      "status": "not_run",
+      "environment": "Local AI Gateway 2.3.2",
+      "steps": [
+        "既存版/scope/Policy/同期状態/経路をreadbackする",
+        "最小差分と基準要求、復旧操作を準備する"
+      ],
+      "expected": [
+        "変更対象が特定され既存設定を混入しない",
+        "秘密値を出力せず復旧元を保存"
+      ],
+      "evidence": [
+        "非秘密の基準情報",
+        "準備した差分",
+        "復旧元の参照"
+      ],
+      "cleanup": "このケースでは配備しない"
+    },
+    {
+      "id": "LIVE-02",
+      "title": "Local AI Gatewayで両clientとCostイベントを照合",
+      "kind": "integration",
+      "requirements": [
+        "R-LIVE",
+        "R-PHASE",
+        "R-INTEGRITY"
+      ],
+      "status": "not_run",
+      "environment": "Local AI Gateway 2.3.2",
+      "steps": [
+        "最小差分でStreaming適用し同期を確認する",
+        "既存Project/導出成功/欠測/両clientの合成要求を無課金上流へ送る",
+        "request IDで保存済みCostイベントを照合する"
+      ],
+      "expected": [
+        "project/native session/主体が期待値どおり",
+        "欠測が他Projectへ混入しない",
+        "イベント未到着・遅延・観測不能を0件や成功にしない"
+      ],
+      "evidence": [
+        "配布hash/同期状態",
+        "request ID",
+        "イベントID/時刻/タグ",
+        "未確認理由"
+      ],
+      "cleanup": "試験条件を解除し一時資源を撤去"
+    },
+    {
+      "id": "UPD-01",
+      "title": "Streaming更新と旧版復旧",
+      "kind": "integration",
+      "requirements": [
+        "R-RECOVERY"
+      ],
+      "status": "not_run",
+      "environment": "隔離環境、後にLocal AI Gateway",
+      "steps": [
+        "旧版を保持したまま候補版へ更新し結果を確認する",
+        "旧版/旧設定へ戻し同期と基準要求を確認する"
+      ],
+      "expected": [
+        "旧版の復旧を実確認",
+        "VERSION文字列だけでなくhashと効果も一致"
+      ],
+      "evidence": [
+        "更新前後/復旧後のhashと応答",
+        "同期状態"
+      ],
+      "cleanup": "候補版の不要な参照を解除"
+    },
+    {
+      "id": "UPD-02",
+      "title": "設置型の旧パッケージ復旧",
+      "kind": "integration",
+      "requirements": [
+        "R-RECOVERY"
+      ],
+      "status": "not_run",
+      "environment": "隔離DP",
+      "steps": [
+        "新パッケージを設置後、旧パッケージ/旧設定へ戻し必要なreloadを行う"
+      ],
+      "expected": [
+        "旧版がロードされ基準要求が復旧"
+      ],
+      "evidence": [
+        "package hash",
+        "ロード版",
+        "基準要求"
+      ],
+      "cleanup": "一時DPを終了"
+    },
+    {
+      "id": "MODE-01",
+      "title": "同名の設置型とStreamingを併用しない方式切替",
+      "kind": "integration",
+      "requirements": [
+        "R-RECOVERY",
+        "R-DISTRIBUTION"
+      ],
+      "status": "not_run",
+      "environment": "隔離環境のみ",
+      "steps": [
+        "同名衝突とname/type不変の制約を事前検証する",
+        "参照解除又は別名typeを使う移行を試し、失敗時に戻す"
+      ],
+      "expected": [
+        "同名コードの同時ロードをしない",
+        "一回のtype変更PUTだけで切替成功としない"
+      ],
+      "evidence": [
+        "移行/復旧の実操作と結果"
+      ],
+      "cleanup": "試験type/instance/DPを参照順に撤去"
+    },
+    {
+      "id": "CLEAN-01",
+      "title": "試験後の参照解除と一時資源の撤去",
+      "kind": "integration",
+      "requirements": [
+        "R-RECOVERY"
+      ],
+      "status": "not_run",
+      "environment": "Local AI Gatewayと試験環境",
+      "steps": [
+        "所有する一時Policy/Model/上流等を一覧と照合する",
+        "type参照解除後に不要資源を撤去し基準経路を確認する"
+      ],
+      "expected": [
+        "既存資源を削除しない",
+        "常駐監視/負荷/自動更新が残らない",
+        "実行結果不明の資源を削除済みと報告しない"
+      ],
+      "evidence": [
+        "所有資源一覧",
+        "撤去readback",
+        "基準経路の結果"
+      ],
+      "cleanup": "結果を保存して終了"
+    },
+    {
+      "id": "EXT-01",
+      "title": "追加featureとProject機能の独立性",
+      "kind": "integration",
+      "requirements": [
+        "R-EXTENSION",
+        "R-SWITCH",
+        "R-EXISTING"
+      ],
+      "status": "not_run",
+      "environment": "実装後の単体harness内のみ",
+      "steps": [
+        "試験専用の追加featureをtest doubleとして注入する",
+        "Orca無効又は既存Projectありでも、そのfeatureを個別にON/OFFする"
+      ],
+      "expected": [
+        "Projectスキップが他featureを止めない",
+        "試験専用featureを公開設定や初期製品機能へ追加しない"
+      ],
+      "evidence": [
+        "ON/OFF組合せと呼出回数"
+      ],
+      "cleanup": "test doubleを配布物へ含めない"
+    }
+  ]
+}

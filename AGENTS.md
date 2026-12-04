@@ -2,6 +2,8 @@
 
 設定や実行時の動作を変更する前に、[docs/design.md](docs/design.md)を読んでください。現在のブランチは設計ドラフトであり、リリース済みプラグインではありません。
 
+実装前に[docs/test-cases.md](docs/test-cases.md)の入力・期待値を確認してください。`python3 -I -B tests/validate_cases.py`はケース定義の検査であり、Policyの動作試験ではありません。
+
 - 要求アダプターと、個別に有効化するタグ付け機能を分離する。
 - DP設置型とStreaming型で共通実装を維持する。
 - 公開ファイルの要求例と配備対応表には合成データを使う。
