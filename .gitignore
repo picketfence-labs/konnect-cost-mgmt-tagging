@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+local-config/
+dist/
+.rocks/
+.claude/settings.local.json
