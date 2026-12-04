@@ -1,44 +1,36 @@
 # konnect-cost-mgmt-tagging
 
-Derive Konnect Cost Management tags from AI client requests with a configurable
-Kong AI Gateway policy.
+AIクライアントのリクエストからKonnect Cost Management用のタグを自動設定する、設定可能なKong AI Gatewayポリシーです。
 
-## Project status
+## 現在の状態
 
-Design in progress. Runtime code and installable releases are not available yet.
-Start with the [design draft](docs/design.md) to review the proposed configuration,
-request processing, distribution, and acceptance criteria.
+設計中です。実行コードやインストール可能なリリースはまだありません。[設計ドラフト](docs/design.md)に、設定案、リクエスト処理、配布方式、受入条件をまとめています。
 
-## Initial scope
+## 初期スコープ
 
-- Select Claude Code, Codex, or all supported clients.
-- Optionally map an Orca worktree path to a Cost Management project.
-- Enable or disable each tagging feature independently.
-- Add client adapters and tagging features without forking the policy.
-- Provide a shared Lua implementation for installation on data planes and
-  distribution through Plugin Streaming.
+- 対象をClaude Code、Codex、対応する全クライアントから選択する。
+- OrcaのWorktreeパスをCost ManagementのProjectへ紐付ける機能を選択できる。
+- タグ付け機能ごとに有効・無効を設定する。
+- ポリシーを別実装に分岐せず、対象クライアントやタグ付け機能を追加できる。
+- 共通のLua実装で、DPへの設置とPlugin Streamingによる配布に対応する。
 
-Project mappings belong in your deployment configuration. Public examples use
-synthetic paths and project names.
+Project対応表は利用者の配備設定で管理します。公開する設定例には架空のパスとProject名を使います。
 
-## Planned distribution
+## 配布方式の案
 
-| Mode | Code distribution |
+| 方式 | コードの配布 |
 |---|---|
-| Installed | Install the plugin package on each data plane and register its schema in Konnect. |
-| Streaming | Register the schema and handler in Konnect, which distributes the handler to data planes. |
+| DP設置型（`installed`） | 各DPへプラグインパッケージを設置し、schemaをKonnectへ登録する。 |
+| Streaming型（`streaming`） | schemaとhandlerをKonnectへ登録し、KonnectからDPへhandlerを配布する。 |
 
-Both modes will use the same versioned handler, schema, and configuration contract.
-Publishing a GitHub release does not automatically install or update a policy in
-your Konnect organization.
+両方式で、同じ版のhandler、schema、設定仕様を使います。GitHub Releaseを公開するだけでは、利用者のKonnect組織へポリシーが自動導入・更新されることはありません。
 
-## Contribute to the design
+## 設計への参加
 
-Use a feature branch and pull request. Configuration names and defaults in the
-design are proposals until reviewed. Implementation starts after the initial
-design review.
+変更は作業用ブランチとプルリクエストを使って提出してください。設計中の設定名と既定値は、レビュー前の提案です。初期設計のレビュー後に実装へ進みます。
 
-## License
+ドキュメントの本文・見出し・説明は日本語で記載します。設定キー、コマンド、ファイル名、固有名詞は原表記を維持します。
 
-A software license has not been selected. This repository does not yet include a
-LICENSE file.
+## ライセンス
+
+ソフトウェアのライセンスは未選定です。現在、このリポジトリにLICENSEファイルはありません。

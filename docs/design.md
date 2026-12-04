@@ -1,34 +1,29 @@
-# Configurable request tagging for Konnect Cost Management
+# Konnect Cost Management向けの設定可能なリクエストタグ付け
 
-Status: draft for review. No runtime implementation is included in this revision.
+状態: レビュー用ドラフト。この版に実行コードは含みません。
 
-## Goal and users
+## 目的と利用者
 
-Provide a reusable policy that derives Cost Management tags from AI client
-requests. Gateway operators choose the clients and tagging features they need.
-The first feature maps an Orca worktree to a Cost Management project.
+AIクライアントのリクエストからCost Management用のタグを自動設定する、再利用可能なポリシーを提供します。Gateway運用者が、対象クライアントと必要なタグ付け機能を選択します。初期機能はOrcaのWorktreeをCost ManagementのProjectへ紐付ける処理です。
 
-## Requirements
+## 要件
 
-| Requirement | Initial behavior |
+| 要件 | 初期の動作 |
 |---|---|
-| Client selection | Configure Claude Code, Codex, or all supported clients. |
-| Orca project tagging | Resolve a request's worktree path against an operator-supplied project map. |
-| Feature switches | Each tagging feature has an independent boolean setting. |
-| Additional clients | Add an adapter while keeping the shared tagging rules. |
-| Additional tags | Add a named, independently switchable tagging feature. |
-| Distribution | Publish installed and Streaming artifacts from the same implementation and release. |
+| 対象クライアントの選択 | Claude Code、Codex、対応する全クライアントから設定する。 |
+| OrcaのProjectタグ付け | 要求中のWorktreeパスを、運用者が指定したProject対応表で解決する。 |
+| 機能の切替 | タグ付け機能ごとに独立したboolean設定を持つ。 |
+| クライアントの追加 | 共通のタグ付け処理を維持したまま、アダプターを追加する。 |
+| タグの追加 | 名前を持つタグ付け機能として追加し、個別に有効・無効を切り替える。 |
+| 配布 | 共通実装の同じリリースから、DP設置型とStreaming型の成果物を公開する。 |
 
-Requests from multiple sessions or models in the same worktree must resolve to the
-same project. Client type and model name are not project identifiers.
+同じWorktreeの複数セッション・複数モデルの要求は、同じProjectへ集計します。クライアント種別やモデル名をProjectの識別子には使いません。
 
-Future tagging features are extension points. This design does not select extra
-tags for the initial release or require clients to send new fields for hypothetical
-future features.
+将来のタグ付け機能は拡張点として扱います。初期リリースへ追加するタグをこの時点で決めたり、未確定の将来機能のためにクライアントへ新しい情報の送信を要求したりしません。
 
-## Configuration proposal
+## 設定案
 
-The field names and defaults below are proposed for review, not an implemented API.
+以下の設定名と既定値はレビュー用の提案です。実装済みのAPIではありません。
 
 ```yaml
 config:
@@ -44,87 +39,59 @@ config:
   preserve_existing_project: true
 ```
 
-All paths and project names in this example are synthetic.
+この例のパスとProject名はすべて架空です。
 
-| Field | Proposed values and behavior |
+| 設定 | 値と動作の案 |
 |---|---|
-| `client` | `claude-code`, `codex`, or `all`. Default: `all`. `all` means clients supported by the installed release. |
-| `features.orca_project` | Boolean. Proposed default: `false`; configure `true` with your project map to enable it. |
-| `orca.projects` | Explicit absolute worktree roots and project identifiers. No filesystem scan or automatic folder-name fallback. |
-| `preserve_existing_project` | Boolean. Proposed default: `true` during adoption; preserve an existing explicit project value. |
+| `client` | `claude-code`、`codex`、`all`。既定値は`all`。`all`は導入したリリースが対応する全クライアントを表す。 |
+| `features.orca_project` | boolean。既定値の案は`false`。Project対応表を設定し、`true`で有効化する。 |
+| `orca.projects` | Worktreeの絶対ルートパスとProject識別子を明示する。ファイルシステムの走査や、フォルダー名からの自動補完は行わない。 |
+| `preserve_existing_project` | boolean。導入時の既定値の案は`true`。既に明示されたProject値を維持する。 |
 
-New tagging features add a boolean under `features` and default to disabled.
-Disabling a feature stops that feature's extraction and output. If no enabled
-feature needs a request body, the policy must not decode it.
+タグ付け機能を追加する場合は、`features`配下へboolean設定を追加し、既定では無効にします。機能を無効にすると、その機能による抽出と出力を停止します。有効な機能が要求本文を必要としなければ、本文をデコードしません。
 
-Do not treat unknown feature names as enabled. Validate configuration errors
-before deployment. A malformed request is a separate condition and must not fail
-an otherwise valid AI request merely because optional tagging cannot complete.
+未知の機能名を有効扱いにしません。設定の誤りは配備前に検証します。不正な要求入力とは区別し、任意のタグ付け処理を完了できないことだけを理由に、通常なら成立するAIリクエストを失敗させません。
 
-## Processing architecture
+## 処理構成
 
-Keep three responsibilities separate within the shared implementation:
+共通実装の中で、次の三つの責務を分けます。
 
-1. Client adapters recognize native request metadata and return only the context
-   required by enabled tagging features.
-2. Tagging features turn that context and operator configuration into proposed
-   tags. Each feature declares the context it needs.
-3. An output adapter applies approved tags through the documented Cost Management
-   input contract, while preserving native attribution and caller identity.
+1. クライアントアダプターが要求中のネイティブメタデータを認識し、有効なタグ付け機能に必要な文脈だけを返す。
+2. タグ付け機能が、その文脈と運用者の設定からタグ候補を生成する。各機能は必要な文脈を明示する。
+3. 出力アダプターが、Cost Managementの文書化された入力仕様を使って対象タグを反映する。既存の帰属情報と呼び出し元の識別を維持する。
 
-Initially keep the implementation self-contained in `handler.lua` and `schema.lua`
-so both distribution modes can use the same files. Separate these responsibilities
-as functions and contracts; a module framework is not required. Add a build step
-for bundling only if separate source modules become useful.
+初期実装は`handler.lua`と`schema.lua`で自己完結させ、両配布方式で同じファイルを使います。責務は関数と入出力仕様で分離し、モジュール管理の仕組みは導入しません。ソースのモジュール分割が有益になった場合だけ、単一ファイルへまとめるビルド工程を追加します。
 
-### Client adapters
+### クライアントアダプター
 
-| Client | Candidate native input | Qualification |
+| クライアント | 利用候補のネイティブ情報 | 確認版と制約 |
 |---|---|---|
-| Codex | Workspace roots in the `x-codex-turn-metadata` header | Earlier inspection used Codex 0.173.0. Multiple or missing workspace roots require explicit handling. |
-| Claude Code | Primary working directory in the native environment block in request messages | Earlier inspection used Claude Code 2.1.335. This is generated text, not a stable typed path field. |
+| Codex | `x-codex-turn-metadata`ヘッダー内のWorkspaceルート | 先行調査の対象はCodex 0.173.0。複数ルートやルート欠落時の扱いを明示する必要がある。 |
+| Claude Code | 要求メッセージのネイティブ環境ブロックに含まれる主作業ディレクトリ | 先行調査の対象はClaude Code 2.1.335。生成された文章であり、安定した型付きのパス項目ではない。 |
 
-With a specific client selected, skip other clients. With `all`, identify the
-adapter from native signals. Do not guess a project from a user agent or model.
-Ambiguous client or worktree information produces no derived project.
+特定クライアントを選択した場合は、他のクライアントを処理しません。`all`の場合はネイティブ情報からアダプターを特定します。User-Agentやモデル名からProjectを推測しません。クライアントやWorktree情報が曖昧な場合は、Projectを生成しません。
 
-Treat native input as untrusted metadata. Tags must not grant access or replace
-the authenticated billing identity. Do not scan arbitrary conversation text for
-project names or copy request bodies into diagnostic logs.
+ネイティブ入力も未検証のメタデータとして扱います。タグをアクセス許可に使ったり、認証済みの課金主体を置き換えたりしません。任意の会話本文からProject名を探したり、要求本文を診断ログへ複写したりしません。
 
-### Orca worktree mapping
+### OrcaのWorktree対応表
 
-Resolve the candidate path against the configured roots using longest-prefix
-matching at a directory boundary. A nested directory belongs to its enclosing
-worktree. Overlapping roots resolve to the most specific configured root.
+候補パスを設定済みルートと照合し、ディレクトリ境界を守った最長前方一致で解決します。入れ子のディレクトリは、それを含むWorktreeへ紐付けます。ルートが重なる場合は、最も具体的なルートを採用します。
 
-An unknown root, conflicting candidates, or malformed path produces no derived
-project. Reject duplicate conflicting map entries during configuration validation.
-Project identifiers may differ from directory names, so use the configured value.
+未登録ルート、候補の矛盾、不正なパスではProjectを生成しません。対応表内の矛盾する重複は、設定検証で拒否します。Project識別子はディレクトリ名と異なる場合があるため、設定値を使います。
 
-The policy runs at the Gateway and does not read the client's filesystem or call
-the Orca API. An operator supplies the worktree-to-project map. How an existing
-Orca registration process keeps that deployment map current remains a design
-question; it does not require adding a new per-request launcher header by default.
+ポリシーはGateway上で動作し、クライアントのファイルシステムやOrca APIを参照しません。運用者がWorktreeとProjectの対応表を指定します。既存のOrca登録処理から対応表をどう更新するかは設計上の未決事項です。初めからランチャーへ新しい要求ヘッダーの追加を必須にするものではありません。
 
-### Execution phases and attribution
+### 実行フェーズと帰属情報
 
-The candidate uses `rewrite` for Codex header extraction and `access` for Claude
-body extraction. Derived project input must be available before the relevant Cost
-Management capture, including the deferred AI request pipeline.
+候補では、Codexのヘッダー抽出を`rewrite`、Claudeの本文抽出を`access`で行います。導出したProject入力は、実行が後段へ持ち越されるAI要求処理を含め、Cost Managementが該当情報を取得する前に渡す必要があります。
 
-Use the existing attribution path for native session and agent metadata. The
-initial feature emits only the project input, currently `ai-cost-project`; it
-does not reimplement session, principal, token, or cost collection.
+ネイティブのセッション・エージェント情報には既存のAttribution経路を使います。初期機能が出力するのはProject入力だけで、現在の対象は`ai-cost-project`です。セッション、Principal、トークン、費用の収集を再実装しません。
 
-Determine handler priority against the actual authentication, attribution, and
-capture order. Do not adopt a priority from a partial fixture as a production
-value. Missing context must not cause a project from another request or session
-to be reused. A cross-request session cache is outside the initial design.
+handlerの優先度は、実際の認証・Attribution・情報取得の順序を確認して決めます。部分的な試験で使った優先度を、そのまま本番値にしません。情報が欠落した際に、他の要求やセッションのProjectを再利用してはいけません。要求を跨ぐセッションキャッシュは初期設計の対象外です。
 
-## Package and distribute one implementation
+## 共通実装のパッケージ化と配布
 
-Use the standard source layout:
+標準的なソース配置を使います。
 
 ```text
 kong/plugins/cost-mgmt-tagging/
@@ -132,91 +99,67 @@ kong/plugins/cost-mgmt-tagging/
   schema.lua
 ```
 
-`cost-mgmt-tagging` is a proposed runtime plugin name. The repository name is
-`picketfence-labs/konnect-cost-mgmt-tagging`.
+`cost-mgmt-tagging`は実行時のプラグイン名の案です。リポジトリ名は`picketfence-labs/konnect-cost-mgmt-tagging`です。
 
-Produce the following artifacts from each release:
+各リリースで、次の成果物を提供します。
 
-| Artifact | Use |
+| 成果物 | 用途 |
 |---|---|
-| LuaRocks package or source archive | Install on each data plane. |
-| The same schema and handler | Register a Streaming Custom Policy in Konnect. |
-| Installed and Streaming configuration examples | Register the chosen type and configure a policy instance. |
-| Checksums and compatibility notes | Verify the selected release and target runtime. |
+| LuaRocksパッケージまたはソースアーカイブ | 各DPへ設置する。 |
+| 共通のschemaとhandler | KonnectへStreaming型Custom Policyを登録する。 |
+| DP設置型・Streaming型の設定例 | 選択したtypeを登録し、ポリシーのインスタンスを設定する。 |
+| チェックサムと互換情報 | 選択したリリースと実行環境を確認する。 |
 
-For installed mode, operators install the implementation on every data plane,
-enable the plugin, and register its schema in Konnect as an installed Custom
-Policy. For Streaming mode, operators register both files and enable Plugin
-Streaming on the data planes.
+DP設置型では、運用者が全DPへ実装を設置し、プラグインを有効にして、schemaをKonnectへ`installed`のCustom Policyとして登録します。Streaming型では両ファイルを登録し、DPのPlugin Streamingを有効にします。
 
-Choose one mode for a given plugin name on a data plane. An installed plugin and
-a streamed plugin with the same name conflict. A Custom Policy's registration
-name and deployment type are immutable; switching modes needs an explicit
-migration and recovery procedure.
+同じDPでは、同じプラグイン名に対して一方の方式を選択します。同名の設置済みプラグインとStreaming版は衝突します。Custom Policyの登録名と配布typeは変更できないため、方式の切替には移行・復旧手順が必要です。
 
-Keep schemas compatible with Konnect's restrictions, including no Lua
-`custom_validator` or `custom_entity_check` callbacks. A custom schema does not
-make Konnect validate every policy instance configuration; validate against the
-target data plane before rollout.
+schemaはKonnectの制約に合わせ、Luaの`custom_validator`や`custom_entity_check`コールバックを含めません。独自schemaがあっても、Konnectが全ポリシーインスタンスの設定適合性を検証するわけではありません。反映前に対象DPで検証します。
 
-Keep the shared implementation within the Streaming execution constraints. Avoid
-custom filesystem dependencies, worker initialization, timers, or external network
-access for this feature. Preserve the strict sandbox setting where supported.
+共通実装はStreamingの実行制約に収めます。この機能のために独自のファイルシステム依存、worker初期化、タイマー、外部通信を導入しません。対応環境では`strict`のsandbox設定を維持します。
 
-Publish synthetic examples and original policy code. Do not publish deployment
-project maps, credentials, licenses for running Kong, request transcripts, or Kong
-product internals used during local investigation. The software license for this
-repository remains to be selected.
+公開対象は合成例と自作のポリシーコードです。実環境のProject対応表、資格情報、Kong実行用のライセンス、要求の会話記録、ローカル調査で参照したKong製品内部コードは公開しません。このリポジトリのソフトウェアライセンスは未選定です。
 
-## Runtime scope and evidence
+## 対象環境と検証の根拠
 
-The first target is Kong AI Gateway 2.3.2. The AI Custom Policy documentation lists
-2.2 as the feature minimum; this is not a claim that all 2.2 versions were tested.
-Maintain separate compatibility rows for AI Gateway 2.x and Kong Gateway 3.x.
+初期対象はKong AI Gateway 2.3.2です。AI Custom Policyの文書には機能の最小版として2.2が記載されていますが、すべての2.2版で試験済みという意味ではありません。互換情報はAI Gateway 2.xとKong Gateway 3.xを分けて管理します。
 
-Earlier isolated experiments exercised Claude body extraction in 2.3.2 with the
-strict setting, synthetic SSE, and a capture adapter. They did not validate the
-complete AI Proxy pipeline, Konnect distribution, a released installed package,
-or production Cost Management events. They are design inputs, not release
-acceptance evidence for this repository.
+先行する隔離試験では、2.3.2の`strict`設定、模擬SSE、情報取得用アダプターを使い、Claude本文の抽出を確認しました。AI Proxy全体の処理、Konnectからの配布、リリース済み設置パッケージ、本番のCost Managementイベントは検証していません。これらの結果は設計の材料であり、このリポジトリのリリース受入証拠ではありません。
 
-## Acceptance plan
+## 受入検証の計画
 
-| Requirement | Verification and expected result |
+| 要件 | 検証方法と期待結果 |
 |---|---|
-| Client selection | Each single-client setting skips the other client; `all` processes both supported formats. |
-| Feature disabled | No project mutation or feature-specific body decoding when Orca tagging is disabled. |
-| Worktree aggregation | Multiple sessions and models under one root yield one configured project. |
-| Root boundaries | Nested, overlapping, unknown, conflicting, malformed, and duplicate roots follow the defined rules. |
-| Existing project | Preserve explicit project by default; separately verify any reviewed override mode. |
-| Native attribution | Session, agent, authenticated identity, and normal cost collection remain intact. |
-| Request integrity | Preserve body contents, content handling, and SSE behavior, including the configured maximum request size. |
-| Installed distribution | Install the release package and verify the same functional fixtures. |
-| Streaming distribution | Register and deliver a pinned release through Konnect, then verify the same fixtures. |
-| Recovery | Restore the previous handler and configuration without mixing deployment modes or project mappings. |
+| 対象クライアントの選択 | 単独指定では他方を処理せず、`all`では両方の対応形式を処理する。 |
+| 機能の無効化 | Orcaタグ付けが無効なら、Projectを書き換えず、この機能のための本文デコードもしない。 |
+| Worktree単位の集計 | 同じルートの複数セッション・複数モデルが、一つの設定済みProjectへ紐付く。 |
+| ルート境界 | 入れ子、重複範囲、未登録、矛盾、不正、重複登録を定義どおりに扱う。 |
+| 既存Project | 既定では明示されたProjectを維持する。上書き方式を採用する場合は別に検証する。 |
+| ネイティブの帰属情報 | セッション、エージェント、認証済み主体、通常の費用収集を維持する。 |
+| 要求の完全性 | 設定済みの最大要求サイズを含め、本文内容、本文の扱い、SSE動作を維持する。 |
+| DP設置型の配布 | リリースパッケージを設置し、共通の機能試験を通す。 |
+| Streaming型の配布 | 固定版をKonnectへ登録・配布し、同じ機能試験を通す。 |
+| 復旧 | 配布方式やProject対応表を混在させず、旧handlerと旧設定へ戻す。 |
 
-Use synthetic requests and a local mock upstream first. Production configuration
-changes, real credentials, and paid inference require a separate bounded test
-plan. No deployment or inference is authorized by this document.
+最初は合成要求とローカルの模擬上流を使います。本番設定の変更、本物の資格情報、有料の推論には、対象範囲を限定した別の検証計画が必要です。この文書自体は配備や推論を許可するものではありません。
 
-## Decisions to review before implementation
+## 実装前にレビューする事項
 
-- Confirm configuration names, defaults, and preservation of an explicit project.
-- Confirm how operators maintain and update the Orca project map.
-- Verify the exact output and phase contract with the supported attribution path.
-- Select the software license and initial compatibility commitment.
-- Define the package build and release checks after agreeing the configuration
-  contract. No unimplemented test or installation command is presented as working.
+- 設定名、既定値、明示済みProjectの維持方針を確認する。
+- OrcaのProject対応表の管理・更新方法を確認する。
+- 対応するAttribution経路で、出力仕様と実行フェーズを確認する。
+- ソフトウェアライセンスと初期の互換性保証範囲を選ぶ。
+- 設定仕様の合意後に、パッケージビルドとリリース検証を定義する。未実装の試験・導入コマンドを実行可能として記載しない。
 
-## Next deliverables
+## 次の成果物
 
-Review this document before implementing the schema, adapters, first tagging
-feature, package builds, or deployment helpers. Runtime implementation changes use
-feature branches and pull requests. A maintainer reviews and merges them.
+schema、アダプター、初期タグ付け機能、パッケージビルド、配備用補助ツールの実装前に、本書をレビューします。実行コードの変更は作業用ブランチとプルリクエストで提出し、保守担当者がレビュー・mergeします。
 
-## References
+ドキュメントの本文・見出し・説明は日本語で記載します。設定キー、コマンド、ファイル名、固有名詞は原表記を維持します。
 
-- [AI Custom Policies](https://developer.konghq.com/ai-gateway/entities/ai-custom-policy/)
-- [AI Policy scopes and priorities](https://developer.konghq.com/ai-gateway/entities/ai-policy/)
-- [AI Gateway Lua sandboxing](https://developer.konghq.com/ai-gateway/sandboxing/)
-- [Custom plugin installation and distribution](https://developer.konghq.com/custom-plugins/installation-and-distribution/)
+## 参考資料
+
+- [AI Custom Policyの仕様](https://developer.konghq.com/ai-gateway/entities/ai-custom-policy/)
+- [AI Policyの適用範囲と優先度](https://developer.konghq.com/ai-gateway/entities/ai-policy/)
+- [AI GatewayのLua sandbox](https://developer.konghq.com/ai-gateway/sandboxing/)
+- [独自プラグインの設置と配布](https://developer.konghq.com/custom-plugins/installation-and-distribution/)

@@ -1,12 +1,11 @@
-# Repository instructions
+# リポジトリの作業規則
 
-Read [docs/design.md](docs/design.md) before changing the configuration or runtime
-behavior. The current branch contains a design draft, not a released plugin.
+設定や実行時の動作を変更する前に、[docs/design.md](docs/design.md)を読んでください。現在のブランチは設計ドラフトであり、リリース済みプラグインではありません。
 
-- Keep request adapters separate from independently enabled tagging features.
-- Maintain one implementation for installed and Streaming distribution.
-- Use synthetic request fixtures and deployment mappings in public files.
-- Do not copy product internals or runtime credentials into this repository.
-- Use feature branches and pull requests; leave merging to a maintainer.
-- Add runnable validation commands with the implementation that provides them.
-  Do not invent a test or installation command for the design-only scaffold.
+- 要求アダプターと、個別に有効化するタグ付け機能を分離する。
+- DP設置型とStreaming型で共通実装を維持する。
+- 公開ファイルの要求例と配備対応表には合成データを使う。
+- 製品内部コードや実環境の資格情報をこのリポジトリへ複写しない。
+- 作業用ブランチとプルリクエストを使い、mergeは保守担当者に任せる。
+- 検証コマンドは、実行可能な実装とともに追加する。設計だけの段階で試験・導入コマンドを捏造しない。
+- ドキュメントの本文・見出し・説明はすべて日本語で記載する。設定キー、コマンド、ファイル名、固有名詞は原表記を維持する。
