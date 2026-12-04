@@ -1,0 +1,7 @@
+{
+  "tested_commit": null,
+  "artifact_hashes": {},
+  "environment": {},
+  "results": [],
+  "note": "resultsへcase_id/status/evidence/actual/next_actionを記録する。未実行やblockedをpassにしない。"
+}

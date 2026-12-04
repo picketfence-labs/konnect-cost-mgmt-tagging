@@ -1,2 +1,38 @@
 # konnect-cost-mgmt-tagging
-Automatically derive configurable Konnect Cost Management tags from Claude Code and Codex requests, including optional Orca worktree-to-project mapping.
+
+AIクライアントのリクエストからKonnect Cost Management用のタグを自動設定する、設定可能なKong AI Gatewayポリシーです。
+
+## 現在の状態
+
+設計中です。実行コードやインストール可能なリリースはまだありません。[設計ドラフト](docs/design.md)に、設定案、リクエスト処理、配布方式、受入条件をまとめています。
+
+[実装前のテストケース](docs/test-cases.md)と[合成入力・ケース定義](tests/README.md)を用意しています。定義の検査コマンドは提供しますが、Policyの動作試験はまだ実行していません。
+
+## 初期スコープ
+
+- 対象をClaude Code、Codex、対応する全クライアントから選択する。
+- OrcaのWorktreeパスをCost ManagementのProjectへ紐付ける機能を選択できる。
+- タグ付け機能ごとに有効・無効を設定する。
+- ポリシーを別実装に分岐せず、対象クライアントやタグ付け機能を追加できる。
+- 共通のLua実装で、DPへの設置とPlugin Streamingによる配布に対応する。
+
+初期機能では、要求中のパスからOrcaのWorktree名を取り出してProject値に使います。Worktreeごとの対応表は必須にしません。既存Projectタグがある場合はその値を優先し、Project導出をスキップします。公開する設定例には架空のパスとProject名を使います。
+
+## 配布方式の案
+
+| 方式 | コードの配布 |
+|---|---|
+| DP設置型（`installed`） | 各DPへプラグインパッケージを設置し、schemaをKonnectへ登録する。 |
+| Streaming型（`streaming`） | schemaとhandlerをKonnectへ登録し、KonnectからDPへhandlerを配布する。 |
+
+両方式で、同じ版のhandler、schema、設定仕様を使います。GitHub Releaseを公開するだけでは、利用者のKonnect組織へポリシーが自動導入・更新されることはありません。
+
+## 設計への参加
+
+変更は作業用ブランチとプルリクエストを使って提出してください。設計中の設定名と既定値は、レビュー前の提案です。初期設計のレビュー後に実装へ進みます。
+
+ドキュメントの本文・見出し・説明は日本語で記載します。設定キー、コマンド、ファイル名、固有名詞は原表記を維持します。
+
+## ライセンス
+
+本ソフトウェアは[MITライセンス](LICENSE)で提供します。著作権表示と許諾表示の保持などの条件は、LICENSEの標準条文を参照してください。標準条文は原文で置き、説明文は日本語で記載します。
