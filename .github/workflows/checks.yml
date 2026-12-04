@@ -1,0 +1,20 @@
+name: 定義と配布物の検査
+on:
+  pull_request:
+  push:
+    branches: [main, 'docs/**', 'feat/**']
+permissions:
+  contents: read
+jobs:
+  definitions-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ケース定義を検査
+        run: python3 -I -B tests/validate_cases.py
+      - name: Python構文を検査
+        run: python3 -I -B -m compileall -q scripts tests/validate_cases.py
+      - name: 両形式の配布物を生成
+        run: python3 -I -B scripts/build_release.py
+      - name: 内容とhashを検査
+        run: python3 -I -B scripts/verify_release.py dist/v0.1.0

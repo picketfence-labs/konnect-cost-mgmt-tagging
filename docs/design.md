@@ -1,6 +1,6 @@
 # Konnect Cost Management向けの設定可能なリクエストタグ付け
 
-状態: レビュー用ドラフト。この版に実行コードは含みません。
+状態: 確認済み方針に基づく開発実装あり。導入手順は[installation.md](installation.md)、実行済みと未確認の区別は[verification.md](verification.md)を参照してください。
 
 ## 目的と利用者
 
@@ -26,7 +26,7 @@ AIクライアントのリクエストからCost Management用のタグを自動
 
 ## 設定案
 
-`client`と`features.orca_project`の名称は確認済みです。既定値は下表の案を維持します。実装済みのAPIではありません。
+`client`と`features.orca_project`の名称は確認済みです。以下の設定と既定値を開発実装へ反映しています。
 
 ```yaml
 config:
@@ -35,10 +35,10 @@ config:
     orca_project: true
 ```
 
-| 設定 | 値と動作の案 |
+| 設定 | 値と動作 |
 |---|---|
 | `client` | `claude-code`、`codex`、`all`。既定値は`all`。`all`は導入したリリースが対応する全クライアントを表す。 |
-| `features.orca_project` | boolean。既定値の案は`false`。`true`でOrcaのWorktree名からProjectを自動設定する。 |
+| `features.orca_project` | boolean。既定値は`false`。`true`でOrcaのWorktree名からProjectを自動設定する。 |
 
 既存Project優先は固定の動作とし、上書きを許可する設定は設けません。初期仕様では`ai-cost-project`が要求に存在する場合、値を変更せず、この機能のWorktree解析・本文解析をスキップします。空値や重複値もこのポリシーで修復・上書きせず、既設Attributionの入力検証に委ねます。ほかのタグ付け機能を将来追加しても、既存Projectだけを理由に無関係な機能まで停止させません。
 
@@ -85,7 +85,7 @@ Worktree名をProject値にする限り、Worktreeごとの対応表は不要で
 
 両クライアントの抽出とProject出力を、global Policyの同じ`rewrite`へ統一する設計です。Codexだけを早いフェーズにする必須理由はありません。2.3.2のPDKではClaude本文も`rewrite`で読めます。既設Attributionが要求を読む前にProjectを渡し、後段の情報取得による補完だけに依存しない構成にします。
 
-handlerの優先度は、同じ`rewrite`内でAttributionより先に実行される値を検証して採用します。globalの`rewrite`は認証前に動くため、既存Projectの確認を先に行い、入力サイズ・解析条件を制限します。Modelへ紐付けるだけではglobalの`rewrite`と同じ動作にはならない点も配備時に確認します。
+handlerの優先度は`900`で、同じ`rewrite`内のAttribution 1.1の`700`より先に実行します。隔離試験の順序と実地要求の保存タグで確認しています。globalの`rewrite`は認証前に動くため、既存Projectの確認を先に行い、入力サイズ・解析条件を制限します。Modelへ紐付けるだけではglobalの`rewrite`と同じ動作にはならない点も配備時に確認します。
 
 ネイティブのセッション・エージェント情報には既存のAttribution経路を使います。初期機能が出力するのはProject入力だけで、現在の対象は`ai-cost-project`です。セッション、Principal、トークン、費用の収集を再実装しません。
 
@@ -101,7 +101,7 @@ kong/plugins/cost-mgmt-tagging/
   schema.lua
 ```
 
-`cost-mgmt-tagging`は実行時のプラグイン名の案です。リポジトリ名は`picketfence-labs/konnect-cost-mgmt-tagging`です。
+`cost-mgmt-tagging`が実行時のプラグイン名です。リポジトリ名は`picketfence-labs/konnect-cost-mgmt-tagging`です。
 
 各リリースで、次の成果物を提供します。
 
@@ -174,7 +174,7 @@ DP設置型にも、旧パッケージへ戻して必要なreloadを行う更新
 
 最初は合成要求とローカルの模擬上流を使い、その後にLocal AI Gatewayへの適用・実地検証を行います。稼働環境での具体的な差分・試験条件・終了／復旧を準備してから実行します。この範囲に、新しい有料推論や任意の資格情報取得・登録を自動で含めません。
 
-## 実装前にレビューする事項
+## 実装・受入で継続する確認
 
 - 現行以外のOrcaのパス配置をどこまで初期対応に含めるか、要求の実例で確認する。
 - 両クライアントのglobal `rewrite`と既設Attributionの順序を、実AI経路で検証する。
@@ -185,7 +185,7 @@ DP設置型にも、旧パッケージへ戻して必要なreloadを行う更新
 
 ## 次の成果物
 
-schema、アダプター、初期タグ付け機能、パッケージビルド、配備用補助ツールの実装前に、本書をレビューします。実行コードの変更は作業用ブランチとプルリクエストで提出し、保守担当者がレビュー・mergeします。
+schema、アダプター、初期タグ付け機能、パッケージビルド、配備用補助ツールを実装しています。実行コードの変更は作業用ブランチとプルリクエストで提出し、保守担当者がレビュー・mergeします。残る受入検証は検証記録に従って進めます。
 
 ドキュメントの本文・見出し・説明は日本語で記載します。設定キー、コマンド、ファイル名、固有名詞は原表記を維持します。
 

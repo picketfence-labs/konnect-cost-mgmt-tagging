@@ -1,0 +1,117 @@
+# 導入・生成・更新・復旧
+
+現在は`0.1.0`の開発実装です。GitHub Releaseの公開はまだ行っていません。検証した範囲は[検証記録](verification.md)を参照してください。
+
+## 動作仕様
+
+対象はKong AI Gateway 2.3.2です。Kong Gateway 3.xや別版の互換性は宣言しません。
+
+```yaml
+config:
+  client: all
+  features:
+    orca_project: true
+```
+
+| 設定 | 値と既定値 |
+|---|---|
+| `client` | `all`、`claude-code`、`codex`。既定値は`all`。 |
+| `features.orca_project` | boolean。既定値は`false`。`true`でWorktree名からProjectを導出する。 |
+
+既存の`ai-cost-project`があれば、空値や重複も含めて変更せず、この機能の解析をスキップします。上書きモードはありません。ネイティブのセッション・本人帰属・費用収集は、既存Attributionを使います。
+
+認識するパスは`.../orca/workspaces/<repository>/<worktree>/...`です。配下のcwdでもWorktree部分を使います。POSIX絶対パスが初期対象で、未確認の配置やWindows形式は推測しません。同名Worktreeは別repoでも同じProject値になります。別の識別子を使う場合は既存Projectタグを明示してください。
+
+Codexは`x-codex-turn-metadata.workspaces`を読みます。Claudeは`x-claude-code-session-id`でクライアントを識別し、既知のネイティブ環境ブロックからcwdを読みます。両クライアントの信号が同時にあれば欠測にします。本文・環境文言の将来変更に対する互換性は、追加fixtureで検証してください。
+
+入力はpath 4,096 byte、Codexメタデータと環境ブロック各64 KiB、本文32 MiB、Project値256 Unicode文字を上限に扱います。長いProjectを切り詰めたり、情報のない要求へ別sessionの値を補ったりしません。ヘッダー取得が不完全な場合も導出しません。
+
+## ローカルで検証する
+
+Python 3.10以降とDockerを使います。実Kongの試験には事前取得済みの`kong/kong-ai-gateway:2.3.2`が必要です。試験scriptは`--pull never --network none`を使い、自動取得・実プロバイダー呼出しをしません。
+
+```sh
+python3 -I -B tests/validate_cases.py
+```
+
+```sh
+python3 -I -B scripts/test_contract.py
+```
+
+```sh
+python3 -I -B scripts/test_mutations.py
+```
+
+実Kong・PDK・strictの試験は次で実行できます。
+
+```sh
+python3 -I -B scripts/test_gateway.py
+```
+
+既存Attributionの原文を自分の環境で参照できる場合は、`--attribution-handler HANDLER_FILE --attribution-schema SCHEMA_FILE`を追加すると連携も検証します。参照ファイルは一時mountへ置き、このrepoや配布物へ複写しません。省略時はAttribution連携を検証したと報告しません。
+
+結果はgitignoreされた`test-results/`へ保存します。契約試験は模擬PDK、Gateway試験は本物AI Proxyの代わりに明示的なcapture adapterを使います。どちらも単独でCP配信・実AI経路・Cost保存を保証しません。
+
+## 両形式の配布物を生成する
+
+```sh
+python3 -I -B scripts/build_release.py
+```
+
+```sh
+python3 -I -B scripts/verify_release.py dist/v0.1.0
+```
+
+生成先にはLuaRocksの`.src.rock`、ソースアーカイブ、両方式の登録JSON、schema／handler、LICENSE、manifest、SHA256SUMSを含みます。日時・所有者を固定して生成します。manifestには対象commit、作業差分の有無、ソースと成果物のhashを記録します。正式公開には差分のないcommitを使い、タグ・VERSION・rockspec版を揃えてください。
+
+## Streaming型で導入する
+
+DP側で`KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`を設定し、`strict`を維持します。既に有効ならDPの再起動やimage変更は不要です。Streaming版の名前を設置用の`KONG_PLUGINS`へ重複追加しません。
+
+管理操作には`kongctl`と、対象組織に対する既存ログイン又は環境認証を使います。helperは既定で`KONNECT_PAT`を標準CLIの認証環境へ内部で渡します。値をCLI引数へ埋め込んだり、ファイルへ保存したりしません。別名は`--credential-env`、別regionは`--region`で指定します。
+
+まず対象GatewayのDP版・同期状態・既存Policyを読み取り、`GATEWAY_ID`を対象のUUIDへ置き換えて差分を確認します。
+
+```sh
+python3 -I -B scripts/konnect_policy.py plan --gateway-id GATEWAY_ID
+```
+
+```sh
+python3 -I -B scripts/konnect_policy.py apply --gateway-id GATEWAY_ID
+```
+
+生成JSONはglobal Policy・`client: all`・Orca機能有効です。変更する場合は生成元と設定仕様をレビューしてから配備してください。helperは既存type／設定／conditionが異なる場合、自動上書きしません。
+
+```sh
+python3 -I -B scripts/konnect_policy.py status --gateway-id GATEWAY_ID
+```
+
+`cp_readback`はCP保存値の一致だけです。DPの`STATE_IN_SYNC`、対象要求のProjectと本文、保存Costイベントを別に確認します。単なるAPI成功を配布完了としません。
+
+## DP設置型で導入する
+
+生成ソースアーカイブを各DPへ展開し、同梱rockspecからLuaRocksで設置できます。検証では一時treeへ`luarocks make --deps-mode none --tree TREE_PATH ROCKSPEC_FILE`を実行しました。`TREE_PATH`には運用する設置先、`ROCKSPEC_FILE`には展開した`0.1.0-1.rockspec`を指定します。
+
+`.src.rock`を直接`luarocks install`する方法には`unzip`が必要です。検証に使ったimageには`unzip`がなく、直接導入は未検証です。ソースアーカイブからの設置は検証済みです。
+
+既存の`KONG_PLUGINS`一覧を保持して`cost-mgmt-tagging`を追加し、独自treeなら`KONG_LUA_PACKAGE_PATH`に`TREE_PATH/share/lua/5.1/?.lua;;`を追加します。運用手順に従ってreloadし、Konnectには`dist/v0.1.0/installed/custom-policy.json`のschemaだけを`installed`として登録します。Policy instanceは同ディレクトリの`policy.json`です。
+
+## 更新・復旧する
+
+初回配備の復旧では、追加Policyを無効にして、追加前のタグ供給経路へ戻します。認証・Model・Attributionをまとめて再適用しません。
+
+```sh
+python3 -I -B scripts/konnect_policy.py disable --gateway-id GATEWAY_ID
+```
+
+```sh
+python3 -I -B scripts/konnect_policy.py enable --gateway-id GATEWAY_ID
+```
+
+両操作は既存configとconditionを保持します。DP同期と基準要求を確認し、最終的に選んだ有効状態を保存してください。
+
+handlerの版更新では、旧版の登録JSON・設定・hashを保持します。schemaが同じhandler更新は、KonnectのCustom Policy APIへ必要な定義全体をPUTして反映します。配布helperの`apply`は別内容を自動上書きしないため、版更新にはレビューした明示的な更新操作を使ってください。
+
+参照中のschema変更や`installed`／`streaming`の切替は、単なるtype変更PUTでは行えません。参照解除又は別名typeへの移行、DP側の同名衝突回避、旧版への戻し方を先に検証します。DP設置型では旧パッケージ・旧設定へ戻してreloadし、基準要求を確認します。これらの二版更新・方式切替の実行状況は検証記録で区別します。
+
+試験専用Model／Provider／模擬上流は、所有する名前とIDを確認して逆依存順に撤去します。typeの削除は参照解除後に行います。稼働Policyを残すか無効にするかと、試験資源の撤去を混同しません。

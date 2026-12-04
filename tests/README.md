@@ -1,9 +1,9 @@
 # テストケースと合成入力
 
-実装前のケース定義です。Policyの実行コードと動作試験harnessはまだありません。
+実装前に準備したケース定義と、開発実装へ接続したharnessです。ケース定義の初期状態と、実測結果を区別して管理します。
 
 - [日本語のケース一覧](../docs/test-cases.md): 要件、入力条件、期待結果、実地検証で保存する証拠。
-- [cases.json](cases.json): 63件の設定・要求契約と20件の統合・配布・実地検証。すべて`not_run`。
+- [cases.json](cases.json): 63件の設定・要求契約と20件の統合・配布・実地検証。定義の初期状態は`not_run`で保持し、実測結果は`test-results/`へ保存する。
 - [fixtures](fixtures/): 自作のClaude Code／Codex合成要求。実資格情報や会話は含まない。
 - [results.template.json](results.template.json): 実装後に結果・証拠・未完了を記録する雛形。
 
@@ -16,6 +16,20 @@ python3 -I -B tests/validate_cases.py
 ```
 
 このコマンドは、ID、要件への対応、入力参照、期待値の形式、文書との整合を確認します。Policyをロードせず、タグ付け・配布・実地検証の合否は判定しません。
+
+## Policyを実行して検証する
+
+Dockerと事前取得済みの2.3.2 imageを使う実行方法は[導入・検証手順](../docs/installation.md)を参照してください。
+
+```sh
+python3 -I -B scripts/test_contract.py
+```
+
+```sh
+python3 -I -B scripts/test_gateway.py
+```
+
+契約試験は実スキーマと模擬PDK、Gateway試験は実Kong・PDK・strictを使います。後者に本物AI Proxyの全経路やCP配信を含めたと誤認しないでください。原文を参照できる既存Attributionを指定した場合だけ、その連携を確認済みと報告します。
 
 ## 要求データと期待値を読む
 
@@ -30,6 +44,8 @@ python3 -I -B tests/validate_cases.py
 | `none` | Projectを新たに追加しない。 |
 
 `body_read: forbidden`は、Project機能が本文を読むAPIを呼ばないことを示します。`allowed`は読取を許すだけで、特定の読取回数や内部APIを強制しません。`faults`はharnessが本文読取・ヘッダー読取・出力の境界へ入れる例外で、特定の内部関数名を実装へ要求しません。カウンターの接続方法は実装時に用意し、試験のための公開設定や診断ヘッダーは追加しません。
+
+`project_write_calls`は変更を完了した回数です。書込前の例外では0となり、試行回数は別の`project_write_attempts`に記録します。Worktree解析の観測はharnessのdebug hookで行い、製品の公開APIは増やしません。将来featureのdoubleもharness内だけで注入します。
 
 既定値や未知設定の拒否など、設計案の細部も期待値として明記しています。レビューで仕様を変える場合は、実装に合わせて期待値を自動生成せず、要件・ケースの両方をレビューします。
 

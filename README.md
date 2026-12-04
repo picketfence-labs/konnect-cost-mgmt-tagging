@@ -4,9 +4,9 @@ AIクライアントのリクエストからKonnect Cost Management用のタグ�
 
 ## 現在の状態
 
-設計中です。実行コードやインストール可能なリリースはまだありません。[設計ドラフト](docs/design.md)に、設定案、リクエスト処理、配布方式、受入条件をまとめています。
+`0.1.0`の開発実装があります。GitHub Releaseは未公開です。[設計](docs/design.md)、[導入・生成・復旧手順](docs/installation.md)、[検証記録](docs/verification.md)を参照してください。
 
-[実装前のテストケース](docs/test-cases.md)と[合成入力・ケース定義](tests/README.md)を用意しています。定義の検査コマンドは提供しますが、Policyの動作試験はまだ実行していません。
+[実装前に準備したテストケース](docs/test-cases.md)と[合成入力・実行方法](tests/README.md)を用意しています。契約63件、両配布形式の実Kong試験、Local AI Gatewayへの配信と合成要求を確認済みです。83件全体の合格を意味せず、未確認範囲も検証記録へ記載しています。
 
 ## 初期スコープ
 
