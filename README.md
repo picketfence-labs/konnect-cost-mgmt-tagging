@@ -6,9 +6,9 @@ AIクライアントのリクエストからKonnect Cost Management用のタグ�
 
 `0.1.0`の開発実装があります。GitHub Releaseは未公開です。[設計](docs/design.md)、[導入・生成・復旧手順](docs/installation.md)、[検証記録](docs/verification.md)を参照してください。
 
-[実装前に準備したテストケース](docs/test-cases.md)と[合成入力・実行方法](tests/README.md)を用意しています。元の契約63件とCodex補完の回帰15件、両配布形式の実Kong試験、実clientの要求構築、Local AI Gatewayへの配信・保存イベント・二版復旧を確認済みです。83件全体の合格を意味せず、未確認範囲も検証記録へ記載しています。
+[実装前に準備したテストケース](docs/test-cases.md)と[合成入力・実行方法](tests/README.md)を用意しています。元の契約63件とCodex補完15件・Claude system18件の回帰、両配布形式の実Kong試験、実clientの要求構築、Local AI Gatewayへの配信・保存イベント・二版復旧を確認済みです。83件全体の合格を意味せず、未確認範囲も検証記録へ記載しています。
 
-実OrcaではClaudeのcompact後にProjectを導出できない条件を確認しています。既存のProject入力を維持した併用が必要です。[確認済みの範囲と不合格条件](docs/verification.md#実orcaの追加検証)を読んでから移行してください。
+Claudeのcompact後にsystem欄へ統合されたnative環境を認識する修正を追加しました。[実Orcaの新旧比較と確認範囲](docs/verification.md#実orcaの追加検証)を参照してください。既存Project優先は維持し、ランチャー設定の移行は別に判断します。
 
 ## 初期スコープ
 

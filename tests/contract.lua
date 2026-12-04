@@ -19,9 +19,11 @@ local function equal(actual, wanted, label)
 end
 local catalog = assert(json.decode(read(root .. "/tests/cases.json")))
 local initial_count=#catalog.cases
-local extra_file=assert(io.open(root.."/tests/codex-body-cases.json","r"))
-local extra=assert(json.decode(extra_file:read("*a")));extra_file:close()
-for _,case in ipairs(extra.cases) do catalog.cases[#catalog.cases+1]=case end
+for _,filename in ipairs({"codex-body-cases.json", "claude-system-cases.json"}) do
+ local extra_file=assert(io.open(root.."/tests/"..filename,"r"))
+ local extra=assert(json.decode(extra_file:read("*a")));extra_file:close()
+ for _,case in ipairs(extra.cases) do catalog.cases[#catalog.cases+1]=case end
+end
 local definition = assert(loadfile(root .. "/kong/plugins/cost-mgmt-tagging/schema.lua"))()
 local schema = assert(Schema.new(definition))
 local function configured(conf)

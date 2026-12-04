@@ -153,3 +153,9 @@ JSONに前提環境、操作、期待結果、証拠、終了処理を収録し�
 元の63契約と20統合定義は保持します。Codex 0.174.0の実要求で空のWorkspaceを観測したため、[追加15ケース](../tests/codex-body-cases.json)を別に用意しました。元の欠測ケースは補助要求やnative sessionなしの入力であり、その期待値を変更していません。
 
 FB-01〜03は通常・nested・compactionの本文cwd、FB-04〜05は既存Projectと有効ヘッダーによる本文未読、FB-06〜09は曖昧／不正なメタデータ・prewarm・session欠落の非救済、FB-10〜13は引用・矛盾・tool出力・別clientの除外、FB-14はXML基本文字参照、FB-15は同Worktree内のcwd変化を検証します。
+
+## Claudeのsystem環境に対する追加回帰
+
+[claude-system-cases.json](../tests/claude-system-cases.json)の18件は、実Claude Code 2.1.335でnative環境がsystem由来の統合テキストへ移る条件から作成した合成ケースです。実要求・個人path・client内部コードは含めません。既存63契約とCodex15回帰の期待値は保持します。
+
+SYS-01〜03はsystem文字列・text block・大きなpreamble後の環境節、SYS-04〜08は次節への漏出・コード引用・blockquote・user引用・tool_resultの除外、SYS-09〜10は矛盾、SYS-11〜13は既存Project／feature／client選択による解析スキップ、SYS-14〜18は型・CRLF・環境節上限・system role・後続節の分離を検証します。修正前の見落としを検出してから実装へ接続します。

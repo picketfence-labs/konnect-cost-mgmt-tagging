@@ -98,7 +98,7 @@ end
 
 local function claude_context()
   local body = kong.request.get_body("application/json", nil, MAX_BODY_BYTES)
-  if type(body) ~= "table" or type(body.messages) ~= "table" then return nil end
+  if type(body) ~= "table" then return nil end
   local found, conflict
   local function consider(text)
     if type(text) ~= "string" or #text > MAX_ENVIRONMENT_BYTES then return end
@@ -108,12 +108,52 @@ local function claude_context()
       if found and found ~= path then conflict = true else found = path end
     end
   end
-  for _, message in ipairs(body.messages) do
+  -- compactでsystemメタデータが結合されても、定型のroot節だけを読む。
+  -- 64KiBは結合済みsystem全体ではなく、取り出した環境節に適用する。
+  local function consider_system(text)
+    if type(text) ~= "string" or #text > MAX_BODY_BYTES then return end
+    local position, environment_start = 1, nil
+    local fence_character, fence_length
+    local function finish(last)
+      if environment_start and last - environment_start + 1 <= MAX_ENVIRONMENT_BYTES then
+        consider(text:sub(environment_start, last))
+      end
+      environment_start = nil
+    end
+    while position <= #text do
+      local newline = text:find("\n", position, true)
+      local last = newline and newline - 1 or #text
+      local line = text:sub(position, last):gsub("\r$", "")
+      if fence_character then
+        local closing = line:match("^%s*(" .. fence_character .. "+)%s*$")
+        if closing and #closing >= fence_length then fence_character, fence_length = nil, nil end
+      else
+        local opening = line:match("^%s*(```+)") or line:match("^%s*(~~~+)")
+        if opening then
+          fence_character, fence_length = opening:sub(1, 1), #opening
+        elseif line:match("^# ") then
+          finish(position - 1)
+          if line == "# Environment" then environment_start = position end
+        end
+      end
+      if not newline then break end
+      position = newline + 1
+    end
+    finish(#text)
+  end
+  if type(body.system) == "string" then consider_system(body.system)
+  elseif type(body.system) == "table" then
+    for _, block in ipairs(body.system) do
+      if type(block) == "table" and block.type == "text" then consider_system(block.text) end
+    end
+  end
+  for _, message in ipairs(type(body.messages) == "table" and body.messages or {}) do
     if type(message) == "table" then
-      if type(message.content) == "string" then consider(message.content)
+      local read_context = message.role == "system" and consider_system or consider
+      if type(message.content) == "string" then read_context(message.content)
       elseif type(message.content) == "table" then
         for _, block in ipairs(message.content) do
-          if type(block) == "table" and block.type == "text" then consider(block.text) end
+          if type(block) == "table" and block.type == "text" then read_context(block.text) end
         end
       end
     end

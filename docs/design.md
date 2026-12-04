@@ -73,7 +73,11 @@ Codexは単一のWorkspaceルートがあれば本文を読みません。0.174.
 
 ネイティブ入力も未検証のメタデータとして扱います。タグをアクセス許可に使ったり、認証済みの課金主体を置き換えたりしません。任意の会話本文からProject名を探したり、要求本文を診断ログへ複写したりしません。
 
-実Orca 2.1.335ではcompact後にnative環境が独立したtext先頭として取得できず、cwdが本文に残っていても現行parserのProject導出が欠測になる条件を確認しました。これは現行版の制約です。Claudeの明示Project入力を全廃せず、認識規則又は最小のclient補完を別に検討します。詳細は[実地検証](verification.md#実orcaの追加検証)を参照してください。
+Claudeでは既存のmessages先頭にある環境ブロックに加え、top-levelの`system`（文字列又はtext block配列）と`system` roleのmessageを処理します。compactでsystemテキストが結合されても、行頭の`# Environment`と定型の導入文、同じroot節の`Primary working directory`から抽出します。次のroot節へ探索を伸ばさず、コードフェンスとblockquote内の例は対象にしません。任意user本文の途中やtool結果は探索しません。
+
+結合済みsystem全体には本文上限32MiBを適用し、抽出するEnvironment節には64KiBの上限を適用します。前置きが64KiBを超えていても、環境節そのものが有効なら処理できます。systemとmessagesで環境候補が矛盾すれば欠測です。認証や課金主体の根拠には使いません。
+
+実Orca 2.1.335で発見したcompact後の欠測を、このsystem対応で修正しました。同じcompact済み会話で旧版の欠測→修正版の導出を比較し、修正版で再度compactした後の保存も確認しました。既存Project優先・ランチャー入力は維持し、構成移行の採否とは分けます。詳細は[実地検証](verification.md#実orcaの追加検証)を参照してください。
 
 ### リクエストからOrcaのWorktree名を特定する
 

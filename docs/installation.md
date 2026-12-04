@@ -22,7 +22,7 @@ config:
 
 認識するパスは`.../orca/workspaces/<repository>/<worktree>/...`です。配下のcwdでもWorktree部分を使います。POSIX絶対パスが初期対象で、未確認の配置やWindows形式は推測しません。同名Worktreeは別repoでも同じProject値になります。別の識別子を使う場合は既存Projectタグを明示してください。
 
-Codexは`x-codex-turn-metadata.workspaces`を優先します。単一ルートがない通常／compaction要求では、native sessionと要求種別を確認して本文のネイティブ`environment_context`内のcwdを補完元にします。複数ルートや壊れたメタデータでは補完しません。Claudeは`x-claude-code-session-id`でクライアントを識別し、既知のネイティブ環境ブロックからcwdを読みます。両クライアントの信号が同時にあれば欠測にします。本文・環境文言の将来変更に対する互換性は、追加fixtureで検証してください。
+Codexは`x-codex-turn-metadata.workspaces`を優先します。単一ルートがない通常／compaction要求では、native sessionと要求種別を確認して本文のネイティブ`environment_context`内のcwdを補完元にします。複数ルートや壊れたメタデータでは補完しません。Claudeは`x-claude-code-session-id`でクライアントを識別し、既知のネイティブ環境ブロックからcwdを読みます。compact後にsystemテキストへ統合された定型Environment節にも対応します。任意user本文やtool結果へ探索範囲を広げず、system節の境界・引用除外・候補矛盾を検証します。両クライアントの信号が同時にあれば欠測にします。本文・環境文言の将来変更に対する互換性は、追加fixtureで検証してください。
 
 入力はpath 4,096 byte、Codexメタデータと環境ブロック各64 KiB、本文32 MiB、Project値256 Unicode文字を上限に扱います。長いProjectを切り詰めたり、情報のない要求へ別sessionの値を補ったりしません。ヘッダー取得が不完全な場合も導出しません。
 
