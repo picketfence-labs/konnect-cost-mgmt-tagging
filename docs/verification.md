@@ -58,8 +58,32 @@
 
 HWMはworker全体の累積最大常駐量で、Policy単体の追加メモリではありません。総応答時間は有効時約234〜3440ms、既存Project時にも約693〜7635msと大きく揺れ、冷温・実行順・worker割当を揃えた比較ではありません。両形式の速度優劣や性能SLOの合否は判定しません。TTFTは合成SSEの初回data到着を観測した値で、実モデルのTTFTとは異なります。全標本は`extended.json`に保存します。
 
+## 実Orcaの追加検証
+
+既存購読経路のCodex Chatと、同じWorktree内の専用Claude Chatで試験しました。セッションを限定した一時Pre-Functionで既存Projectだけを除去し、製品Policyのnative導出を確認しました。認証・経路・本文・ランチャーは変更していません。終了時に一時Policyを撤去し、DP同期と元のProject入力による復旧を確認しています。
+
+| 対象 | 結果 | 境界 |
+|---|---|---|
+| Codexのmain／runtime auto-review子要求 | 観測した103保存イベントすべてでProjectを導出 | 新しいOrca workerを実装担当として起動していない。観測件数は全リクエスト数の保証ではない。 |
+| Claudeの通常継続・Read往復・Sonnet→Haiku変更 | main要求のProject導出とConsumer帰属を確認 | model変更時の補助要求1件では欠測。 |
+| Claudeのnative compact | compact要求のProjectを確認 | compact境界はclientのnative記録でも確認。 |
+| Claudeのcompact後main | Project欠測を確認、GW-06の必要条件は不合格 | 応答とCost保存は成功しており、イベント未到着とは別問題。 |
+| Claudeのprocess再開 | Orcaによる同じnative sessionのresumeと応答が成功 | Project欠測はresume後も継続。 |
+| Claudeのnative Agent | Agent toolと子の固定返答をnative記録で確認 | 対応する個別Costイベント・親子タグは同定できず、連携合格とはしない。 |
+| 元のProject入力へ復旧 | compact済みmain／backgroundのProjectを確認 | ランチャーの明示Projectは今回変更せず維持。 |
+
+Claudeの固有marker付き27保存イベントは6件でProjectあり、21件で欠測でした。後半は欠測原因を特定するための固定返答試験を繰り返したもので、発生率を一般化しません。すべてnative sessionは維持され、Consumerの変化は観測していません。
+
+本文の匿名診断で、compact後にも期待cwdのラベルがmessages欄に残ることを確認しました。しかし、現行アダプターが受け付ける独立したEnvironmentブロックの先頭条件は成立しません。ローカルのnative記録にはenvironment attachmentと、複数の内容をまとめたAPI要求textがありました。cwd未送信とは断定せず、現在のparserの認識範囲が不足する条件として扱います。会話本文の任意pathから推定する変更や、sessionキャッシュは追加していません。
+
+**Claudeのランチャー側Project入力を全廃できる状態ではありません。** 現行の明示Projectを維持した併用を推奨します。compact後に統合されるnative環境情報を安全に識別する規則、又は最小のclient側補完を検討してから移行します。既存Project優先により、通常利用では今回の欠測条件を回避できます。
+
+元のイベント未到着1件は、タグを絞らない時刻窓の全件照合でも見つかりませんでした。当時proxy access logは無効で、単件の送信履歴がありません。送信関数への通信なしfault injectionは保存保証の限界を示しますが、元1件の履歴上の原因を証明するものではありません。
+
 ## 残る確認と公開状態
 
-実client試験は資格情報を隔離したlocalhost模擬上流での要求構築です。実Orca購読初期化、native subagent、実プロバイダー推論、すべての将来client版・任意Orca配置、複数DPへの並行配信を保証しません。稼働DPの並行負荷とKonnect上の方式切替全体も未確認です。
+実Orcaの購読経路・実モデル応答まで追加確認しましたが、Claudeのcompact後Project導出は不合格です。native子agentの個別Cost照合、稼働DPの負荷・複数DP・Konnect上の方式切替全体も未確認です。
 
-正式Releaseは未公開、PRは未mergeです。83件すべての前提・環境を満たす受入完了とは報告しません。確認済みの手順と残る範囲をレビューして公開版を決めます。生の要求本文、個人path、資格情報、実環境のresource IDは公開repoへ追加しません。ランチャーは変更しておらず、Policyは有効な開発版として残しています。
+正式Releaseは未公開、PRは未mergeです。83件すべての前提・環境を満たす受入完了とは報告しません。今回の実地結果により、先行のlocalhost模擬client試験の合格を実Orcaの全ライフサイクルへ一般化できないことが明確になりました。
+
+生の要求本文、個人path、資格情報、実環境のresource ID、製品内部コードは公開repoへ追加しません。ランチャーは変更しておらず、Policyは従来の開発版のまま有効です。
