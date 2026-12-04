@@ -62,8 +62,12 @@ config:
 
 | クライアント | 利用候補のネイティブ情報 | 確認版と制約 |
 |---|---|---|
-| Codex | `x-codex-turn-metadata`ヘッダー内のWorkspaceルート | 先行調査の対象はCodex 0.173.0。複数ルートやルート欠落時の扱いを明示する必要がある。 |
+| Codex | `x-codex-turn-metadata`内のWorkspaceルート。限定条件では本文のネイティブ`environment_context`内のcwd | 0.174.0の初回、resume、tool後続、compaction、model変更を実測。0.173.0の先行調査も参照。 |
 | Claude Code | 要求メッセージのネイティブ環境ブロックに含まれる主作業ディレクトリ | 先行調査の対象はClaude Code 2.1.335。生成された文章であり、安定した型付きのパス項目ではない。 |
+
+Codexは単一のWorkspaceルートがあれば本文を読みません。0.174.0ではresume・tool後続・compaction・model変更で`workspaces`が空になる要求を観測しました。`request_kind`が`turn`又は`compaction`で、空でない`session_id`があり、`workspaces`が空又は欠落する場合だけ本文を読みます。Responsesの`input`内のuser messageから、先頭が`<environment_context>`とcwdで始まる既知の環境ブロックを抽出します。XMLの基本文字参照を1回だけ戻します。引用文中の断片・tool出力は探索しません。本文からも特定できなければ欠測です。
+
+複数Workspace、不正なメタデータ、未知の要求種別を本文で救済しません。複数の本文cwdが異なるWorktreeを示す場合も欠測にします。同じWorktreeの配下cwdへの変化は同じProjectです。環境ブロックは利用者も偽装できるため、認証や課金主体の保証には使いません。
 
 特定クライアントを選択した場合は、他のクライアントを処理しません。`all`の場合はネイティブ情報からアダプターを特定します。User-Agentやモデル名からProjectを推測しません。クライアントやWorktree情報が曖昧な場合は、Projectを生成しません。
 

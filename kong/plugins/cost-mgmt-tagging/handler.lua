@@ -49,17 +49,50 @@ local function worktree_name(path)
   return name
 end
 
+local function codex_body_context()
+  local body = kong.request.get_body("application/json", nil, MAX_BODY_BYTES)
+  if type(body) ~= "table" or type(body.input) ~= "table" then return nil end
+  local found, conflict
+  local function consider(text)
+    if type(text) ~= "string" or #text > MAX_ENVIRONMENT_BYTES then return end
+    if not text:match("^<environment_context>[%s]*<cwd>") then return end
+    local path = text:match("^<environment_context>[%s]*<cwd>([^<]+)</cwd>")
+    if path then
+      -- XMLの文字参照だけを戻す。URL復号や任意の文章探索はしない。
+      path = path:gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&quot;", '"'):gsub("&apos;", "'"):gsub("&amp;", "&")
+      local project = worktree_name(path)
+      if not project or (found and worktree_name(found) ~= project) then conflict = true else found = path end
+    end
+  end
+  for _, item in ipairs(body.input) do
+    if type(item) == "table" and item.type == "message" and item.role == "user" then
+      if type(item.content) == "string" then consider(item.content)
+      elseif type(item.content) == "table" then
+        for _, block in ipairs(item.content) do
+          if type(block) == "table" and block.type == "input_text" then consider(block.text) end
+        end
+      end
+    end
+  end
+  return not conflict and found or nil
+end
+
 local function codex_context(raw)
   if type(raw) ~= "string" or #raw > MAX_METADATA_BYTES then return nil end
   local metadata = json.decode(raw)
-  if type(metadata) ~= "table" or type(metadata.workspaces) ~= "table" then return nil end
+  if type(metadata) ~= "table" then return nil end
+  local workspaces = metadata.workspaces
+  local can_fallback = (metadata.request_kind == "turn" or metadata.request_kind == "compaction")
+    and type(metadata.session_id) == "string" and metadata.session_id ~= "" and #metadata.session_id <= 1024
+  if workspaces == nil then return can_fallback and codex_body_context() or nil end
+  if type(workspaces) ~= "table" then return nil end
   local count, path = 0, nil
-  for root, workspace in pairs(metadata.workspaces) do
+  for root, workspace in pairs(workspaces) do
     if type(root) ~= "string" or type(workspace) ~= "table" then return nil end
     count, path = count + 1, root
     if count > 1 then return nil end
   end
-  if count ~= 1 then return nil end
+  if count == 0 then return can_fallback and codex_body_context() or nil end
   return path
 end
 

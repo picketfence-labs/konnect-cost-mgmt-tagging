@@ -30,7 +30,8 @@ def main():
     sources = [ROOT / p for p in ['README.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', rockspec]]
     for directory in ['kong', 'docs', 'tests', 'scripts']:
         sources += [p for p in (ROOT / directory).rglob('*')
-                    if p.is_file() and p.suffix in {'.lua', '.json', '.md', '.py'} and '__pycache__' not in p.parts]
+                    if p.is_file() and (p.suffix in {'.lua', '.json', '.md', '.py'} or p.name == 'Dockerfile.package-test')
+                    and '__pycache__' not in p.parts]
     archive = output / (name + '.tar.gz')
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode='w', format=tarfile.PAX_FORMAT) as tar:

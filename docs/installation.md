@@ -22,7 +22,7 @@ config:
 
 認識するパスは`.../orca/workspaces/<repository>/<worktree>/...`です。配下のcwdでもWorktree部分を使います。POSIX絶対パスが初期対象で、未確認の配置やWindows形式は推測しません。同名Worktreeは別repoでも同じProject値になります。別の識別子を使う場合は既存Projectタグを明示してください。
 
-Codexは`x-codex-turn-metadata.workspaces`を読みます。Claudeは`x-claude-code-session-id`でクライアントを識別し、既知のネイティブ環境ブロックからcwdを読みます。両クライアントの信号が同時にあれば欠測にします。本文・環境文言の将来変更に対する互換性は、追加fixtureで検証してください。
+Codexは`x-codex-turn-metadata.workspaces`を優先します。単一ルートがない通常／compaction要求では、native sessionと要求種別を確認して本文のネイティブ`environment_context`内のcwdを補完元にします。複数ルートや壊れたメタデータでは補完しません。Claudeは`x-claude-code-session-id`でクライアントを識別し、既知のネイティブ環境ブロックからcwdを読みます。両クライアントの信号が同時にあれば欠測にします。本文・環境文言の将来変更に対する互換性は、追加fixtureで検証してください。
 
 入力はpath 4,096 byte、Codexメタデータと環境ブロック各64 KiB、本文32 MiB、Project値256 Unicode文字を上限に扱います。長いProjectを切り詰めたり、情報のない要求へ別sessionの値を補ったりしません。ヘッダー取得が不完全な場合も導出しません。
 
@@ -50,6 +50,26 @@ python3 -I -B scripts/test_gateway.py
 
 既存Attributionの原文を自分の環境で参照できる場合は、`--attribution-handler HANDLER_FILE --attribution-schema SCHEMA_FILE`を追加すると連携も検証します。参照ファイルは一時mountへ置き、このrepoや配布物へ複写しません。省略時はAttribution連携を検証したと報告しません。
 
+上限境界、SSE、並行要求、ログ、性能標本、不正配備、二版更新・復旧、方式切替は次で検証します。
+
+```sh
+python3 -I -B scripts/test_extended.py
+```
+
+実clientの要求構築はmacOSの`sandbox-exec`で外部通信と通常の資格情報を遮断し、localhostの固定応答で確認します。任意のmodel名は模擬応答の選択用で、プロバイダー推論は実行しません。
+
+```sh
+python3 -I -B scripts/test_clients.py --codex-binary CODEX_BINARY --claude-binary CLAUDE_BINARY
+```
+
+`CODEX_BINARY`と`CLAUDE_BINARY`には設置済み実行ファイルの絶対パスを指定します。生成要求は非公開の一時領域へ置き、実装へ再投入した結果だけを`test-results/clients.json`へ保存します。Orcaの購読初期化や実プロバイダーの応答品質を検証する試験ではありません。
+
+直接パッケージ導入の試験には、2.3.2へunzipを追加した事前構築済みimageを明示します。`tests/Dockerfile.package-test`は隔離試験用で、imageを自動取得・公開しません。
+
+```sh
+python3 -I -B scripts/test_package.py --image PACKAGE_TEST_IMAGE
+```
+
 結果はgitignoreされた`test-results/`へ保存します。契約試験は模擬PDK、Gateway試験は本物AI Proxyの代わりに明示的なcapture adapterを使います。どちらも単独でCP配信・実AI経路・Cost保存を保証しません。
 
 ## 両形式の配布物を生成する
@@ -70,7 +90,13 @@ DP側で`KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`を設定し、`strict`を維�
 
 管理操作には`kongctl`と、対象組織に対する既存ログイン又は環境認証を使います。helperは既定で`KONNECT_PAT`を標準CLIの認証環境へ内部で渡します。値をCLI引数へ埋め込んだり、ファイルへ保存したりしません。別名は`--credential-env`、別regionは`--region`で指定します。
 
-まず対象GatewayのDP版・同期状態・既存Policyを読み取り、`GATEWAY_ID`を対象のUUIDへ置き換えて差分を確認します。
+生成済み定義のLua構文・name・実スキーマ・global設定を、ネットワークを使わない隔離コンテナで先に検査します。
+
+```sh
+python3 -I -B scripts/validate_policy.py
+```
+
+対象GatewayのDP版・同期状態・既存Policyを読み取り、`GATEWAY_ID`を対象のUUIDへ置き換えて差分を確認します。
 
 ```sh
 python3 -I -B scripts/konnect_policy.py plan --gateway-id GATEWAY_ID
@@ -92,7 +118,7 @@ python3 -I -B scripts/konnect_policy.py status --gateway-id GATEWAY_ID
 
 生成ソースアーカイブを各DPへ展開し、同梱rockspecからLuaRocksで設置できます。検証では一時treeへ`luarocks make --deps-mode none --tree TREE_PATH ROCKSPEC_FILE`を実行しました。`TREE_PATH`には運用する設置先、`ROCKSPEC_FILE`には展開した`0.1.0-1.rockspec`を指定します。
 
-`.src.rock`を直接`luarocks install`する方法には`unzip`が必要です。検証に使ったimageには`unzip`がなく、直接導入は未検証です。ソースアーカイブからの設置は検証済みです。
+`.src.rock`を直接`luarocks install`する方法には`unzip`が必要です。標準2.3.2 imageには含まれていません。ソースアーカイブからの設置に加え、unzipだけを追加した隔離imageで、生成`.src.rock`の直接導入・両Luaファイルの一致・handlerロードを確認しました。稼働DPのimageは変更していません。
 
 既存の`KONG_PLUGINS`一覧を保持して`cost-mgmt-tagging`を追加し、独自treeなら`KONG_LUA_PACKAGE_PATH`に`TREE_PATH/share/lua/5.1/?.lua;;`を追加します。運用手順に従ってreloadし、Konnectには`dist/v0.1.0/installed/custom-policy.json`のschemaだけを`installed`として登録します。Policy instanceは同ディレクトリの`policy.json`です。
 

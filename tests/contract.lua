@@ -18,6 +18,10 @@ local function equal(actual, wanted, label)
   for k in pairs(actual) do assert(wanted[k] ~= nil, label .. ": 余分な項目です") end
 end
 local catalog = assert(json.decode(read(root .. "/tests/cases.json")))
+local initial_count=#catalog.cases
+local extra_file=assert(io.open(root.."/tests/codex-body-cases.json","r"))
+local extra=assert(json.decode(extra_file:read("*a")));extra_file:close()
+for _,case in ipairs(extra.cases) do catalog.cases[#catalog.cases+1]=case end
 local definition = assert(loadfile(root .. "/kong/plugins/cost-mgmt-tagging/schema.lua"))()
 local schema = assert(Schema.new(definition))
 local function configured(conf)
@@ -27,7 +31,7 @@ local function configured(conf)
   return ok and data.config or nil, errors
 end
 local current, counters, faults
-local function fault(name) if faults[name] then error("fixture-error:" .. name) end end
+local function fault(name) if faults[name] then error("SYNTHETIC_PRIVATE_EXCEPTION_794:" .. name) end end
 local function headers()
   fault("read_headers:before_read")
   local values = {}
@@ -66,7 +70,12 @@ kong = {
   end } },
   response = { exit = function() counters.exits = counters.exits + 1; error("応答終了は禁止") end },
   ctx = { plugin = {}, shared = {} },
-  log = { warn = function() counters.warnings = counters.warnings + 1 end },
+  log = { warn = function(...)
+    counters.warnings = counters.warnings + 1
+    for _,v in ipairs({...}) do
+      if tostring(v):find("SYNTHETIC_PRIVATE",1,true) then counters.log_leak=true end
+    end
+  end },
 }
 local handler = assert(loadfile(root .. "/kong/plugins/cost-mgmt-tagging/handler.lua"))()
 assert(type(handler.rewrite) == "function", "共通rewriteがありません")
@@ -116,6 +125,7 @@ for _, case in ipairs(catalog.cases) do
       equal(other_headers(current), other_headers(original), "他ヘッダー")
       equal(counters.writes, wanted.project_write_calls, "完了した書込回数")
       equal(counters.exits, wanted.policy_response_exit_calls, "応答終了回数")
+      assert(not counters.log_leak,"入力又は例外原文をログへ出しました")
       if wanted.body_read == "forbidden" then equal(counters.body_reads, 0, "本文読取回数") end
       if wanted.worktree_extraction_calls ~= nil then equal(counters.extractions, wanted.worktree_extraction_calls, "Worktree解析回数") end
       observations[#observations + 1] = { body_reads = counters.body_reads, project_writes = counters.writes,
@@ -148,6 +158,7 @@ local extension_ok, extension_error = pcall(function()
   table.remove(rules)
 end)
 print(assert(json.encode({ kind = "contract", total = #results, failed = failed, results = results,
+  original_cases=initial_count,regression_cases=#results-initial_count,
   extension = { case_id = "EXT-01", status = extension_ok and "pass" or "fail", error = not extension_ok and tostring(extension_error) or nil },
   limitations = { "要求PDKとngx実行順序は模擬。実Gateway/CP配信/Costイベント試験ではない。", "設定は2.3.2に同梱された実スキーマで検証。" } })))
 if failed > 0 or not extension_ok then os.exit(1) end

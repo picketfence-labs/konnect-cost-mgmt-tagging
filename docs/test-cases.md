@@ -147,3 +147,9 @@ JSONに前提環境、操作、期待結果、証拠、終了処理を収録し�
 現行以外のOrca配置、補助要求のnative情報、実AI経路の最終priority等は、実装・実地検証で証拠を補います。同名Worktreeが別repoでも同じProject値になる動作は、現行設計どおりに試験します。その他の識別が必要な要求は、既存Projectタグで区別します。
 
 将来featureの独立性は試験用doubleで確認する計画であり、新しい製品タグを初期スコープへ追加するものではありません。
+
+## 実要求で追加したCodex回帰ケース
+
+元の63契約と20統合定義は保持します。Codex 0.174.0の実要求で空のWorkspaceを観測したため、[追加15ケース](../tests/codex-body-cases.json)を別に用意しました。元の欠測ケースは補助要求やnative sessionなしの入力であり、その期待値を変更していません。
+
+FB-01〜03は通常・nested・compactionの本文cwd、FB-04〜05は既存Projectと有効ヘッダーによる本文未読、FB-06〜09は曖昧／不正なメタデータ・prewarm・session欠落の非救済、FB-10〜13は引用・矛盾・tool出力・別clientの除外、FB-14はXML基本文字参照、FB-15は同Worktree内のcwd変化を検証します。

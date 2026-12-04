@@ -4,6 +4,7 @@
 
 - [日本語のケース一覧](../docs/test-cases.md): 要件、入力条件、期待結果、実地検証で保存する証拠。
 - [cases.json](cases.json): 63件の設定・要求契約と20件の統合・配布・実地検証。定義の初期状態は`not_run`で保持し、実測結果は`test-results/`へ保存する。
+- [codex-body-cases.json](codex-body-cases.json): 実Codex 0.174.0で見つかったWorkspace欠落に対する追加15契約。元の63件の期待値は変えず、別の回帰ケースとして実行する。
 - [fixtures](fixtures/): 自作のClaude Code／Codex合成要求。実資格情報や会話は含まない。
 - [results.template.json](results.template.json): 実装後に結果・証拠・未完了を記録する雛形。
 
@@ -30,6 +31,8 @@ python3 -I -B scripts/test_gateway.py
 ```
 
 契約試験は実スキーマと模擬PDK、Gateway試験は実Kong・PDK・strictを使います。後者に本物AI Proxyの全経路やCP配信を含めたと誤認しないでください。原文を参照できる既存Attributionを指定した場合だけ、その連携を確認済みと報告します。
+
+追加の境界・配布・実client検証は、`scripts/test_extended.py`、`scripts/test_package.py`、`scripts/test_clients.py`を使います。前提、コマンド、非公開captureの扱いは[導入・検証手順](../docs/installation.md)を参照してください。
 
 ## 要求データと期待値を読む
 
