@@ -17,9 +17,19 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def read_source(path):
+    # 最終ファイルだけでなく、追跡パスの途中にあるdirectory symlinkも拒否する。
+    current = ROOT
+    for part in path.relative_to(ROOT).parts:
+        current = current / part
+        if current.is_symlink():
+            raise SystemExit('配布元にsymlinkは許可しません: ' + str(current.relative_to(ROOT)))
+    return path.read_bytes()
+
+
 def main():
-    handler = (PLUGIN / 'handler.lua').read_text()
-    schema = (PLUGIN / 'schema.lua').read_text()
+    handler = read_source(PLUGIN / 'handler.lua').decode()
+    schema = read_source(PLUGIN / 'schema.lua').decode()
     version = re.search(r'VERSION\s*=\s*"(\d+\.\d+\.\d+)"', handler).group(1)
     name = 'konnect-cost-mgmt-tagging-' + version
     rockspec = 'kong-plugin-cost-mgmt-tagging-' + version + '-1.rockspec'
@@ -51,9 +61,7 @@ def main():
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode='w', format=tarfile.PAX_FORMAT) as tar:
         for path in sorted(set(sources)):
-            if path.is_symlink():
-                raise SystemExit('配布元にsymlinkは許可しません: ' + str(path))
-            raw = path.read_bytes()
+            raw = read_source(path)
             info = tarfile.TarInfo(name + '/' + path.relative_to(ROOT).as_posix())
             info.size, info.mode, info.mtime = len(raw), 0o644, 0
             tar.addfile(info, io.BytesIO(raw))
@@ -62,7 +70,7 @@ def main():
             compressed.write(data.getvalue())
     rock = output / ('kong-plugin-cost-mgmt-tagging-' + version + '-1.src.rock')
     with zipfile.ZipFile(rock, 'w', zipfile.ZIP_DEFLATED) as z:
-        for filename, raw in [(rockspec, (ROOT / rockspec).read_bytes()), (archive.name, archive.read_bytes())]:
+        for filename, raw in [(rockspec, read_source(ROOT / rockspec)), (archive.name, archive.read_bytes())]:
             info = zipfile.ZipInfo(filename, date_time=(1980, 1, 1, 0, 0, 0))
             info.external_attr = 0o100644 << 16
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -70,7 +78,7 @@ def main():
     for mode in ['streaming', 'installed']:
         directory = output / mode
         directory.mkdir(exist_ok=True)
-        (directory / 'LICENSE').write_bytes((ROOT / 'LICENSE').read_bytes())
+        (directory / 'LICENSE').write_bytes(read_source(ROOT / 'LICENSE'))
         (directory / 'schema.lua').write_text(schema)
         definition = {'name': 'cost-mgmt-tagging', 'type': mode,
                       'display_name': 'Cost Management汎用タグ付け', 'schema': schema}
@@ -87,7 +95,8 @@ def main():
     dirty = bool(subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, text=True, capture_output=True, check=True).stdout.strip())
     manifest = {'version': version, 'source_commit': commit, 'working_tree_dirty': dirty,
                 'license': 'MIT', 'target': 'Kong AI Gateway 2.3.2',
-                'sources': {p.name: digest(p) for p in [PLUGIN / 'handler.lua', PLUGIN / 'schema.lua']},
+                'sources': {'handler.lua': hashlib.sha256(handler.encode()).hexdigest(),
+                            'schema.lua': hashlib.sha256(schema.encode()).hexdigest()},
                 'artifacts': {p.relative_to(output).as_posix(): digest(p) for p in artifacts}}
     (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     artifacts += [output / 'manifest.json']

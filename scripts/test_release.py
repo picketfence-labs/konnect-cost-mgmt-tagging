@@ -142,22 +142,49 @@ class ReleaseTests(unittest.TestCase):
                      'kong/plugins/cost-mgmt-tagging/handler.lua', 'kong/plugins/cost-mgmt-tagging/schema.lua']:
             path = root / name; path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, path)
-        (root / 'tests').mkdir()
-        (root / 'tests/tracked.json').write_text('{}')
-        (root / 'tests/private-local.json').write_text('{"sentinel":"local-only"}')
+        (root / 'tests/fixtures').mkdir(parents=True)
+        (root / 'tests/fixtures/tracked.json').write_text('{}')
+        (root / 'tests/fixtures/private-local.json').write_text('{"sentinel":"local-only"}')
         spec = importlib.util.spec_from_file_location('release_builder', ROOT / 'scripts/build_release.py')
         builder = importlib.util.module_from_spec(spec); spec.loader.exec_module(builder)
 
         def git(command, **kwargs):
-            value = b'tests/tracked.json\0' if command[1] == 'ls-files' else 'a' * 40 if command[1] == 'rev-parse' else ''
+            value = b'tests/fixtures/tracked.json\0' if command[1] == 'ls-files' else 'a' * 40 if command[1] == 'rev-parse' else ''
             return subprocess.CompletedProcess(command, 0, value, '')
 
         with patch.object(builder, 'ROOT', root), patch.object(builder, 'PLUGIN', root / 'kong/plugins/cost-mgmt-tagging'), patch.object(builder.subprocess, 'run', git):
             builder.main()
         with tarfile.open(root / 'dist/v0.1.0/konnect-cost-mgmt-tagging-0.1.0.tar.gz') as archive:
             names = archive.getnames()
-            self.assertIn('konnect-cost-mgmt-tagging-0.1.0/tests/tracked.json', names)
-            self.assertNotIn('konnect-cost-mgmt-tagging-0.1.0/tests/private-local.json', names)
+            self.assertIn('konnect-cost-mgmt-tagging-0.1.0/tests/fixtures/tracked.json', names)
+            self.assertNotIn('konnect-cost-mgmt-tagging-0.1.0/tests/fixtures/private-local.json', names)
+
+        # 実際のnested directory symlinkに置換し、外部sentinelを収録しない。
+        outside = Path(self.tmp.name) / 'outside'; outside.mkdir()
+        (outside / 'tracked.json').write_text('{"sentinel":"outside-only"}')
+        (root / 'tests/fixtures/tracked.json').unlink()
+        (root / 'tests/fixtures/private-local.json').unlink()
+        (root / 'tests/fixtures').rmdir()
+        (root / 'tests/fixtures').symlink_to(outside, target_is_directory=True)
+        archive_path = root / 'dist/v0.1.0/konnect-cost-mgmt-tagging-0.1.0.tar.gz'
+        before = archive_path.read_bytes()
+        with patch.object(builder, 'ROOT', root), patch.object(builder, 'PLUGIN', root / 'kong/plugins/cost-mgmt-tagging'), patch.object(builder.subprocess, 'run', git):
+            with self.assertRaisesRegex(SystemExit, 'symlink'):
+                builder.main()
+        self.assertEqual(archive_path.read_bytes(), before)
+
+    def test_builder_rejects_plugin_parent_symlink_before_read(self):
+        root = Path(self.tmp.name) / 'plugin-parent'; (root / 'scripts').mkdir(parents=True)
+        shutil.copyfile(ROOT / 'scripts/build_release.py', root / 'scripts/build_release.py')
+        outside = Path(self.tmp.name) / 'outside-plugin'; outside.mkdir()
+        (outside / 'handler.lua').write_text('external-sentinel')
+        (root / 'kong/plugins').mkdir(parents=True)
+        (root / 'kong/plugins/cost-mgmt-tagging').symlink_to(outside, target_is_directory=True)
+        result = subprocess.run([sys.executable, '-I', '-B', str(root / 'scripts/build_release.py')], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('symlink', result.stderr)
+        self.assertNotIn('external-sentinel', result.stderr)
+        self.assertFalse((root / 'dist').exists())
 
 
 if __name__ == '__main__':

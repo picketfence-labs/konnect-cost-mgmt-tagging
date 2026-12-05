@@ -6,9 +6,9 @@
 
 2026-12-05の品質点検で、両登録JSONのschemaを同じ別内容へ変え、checksum一覧を空にした配布物を従来の検証が受理することを確認しました。検証を修正し、成果物・manifest・checksumの完全な一覧、登録schemaと同梱source、両方式のPolicy・LICENSE・版の一致を検査します。生成先の余分なファイルとsymlinkは拒否し、ソース収録はGit追跡済みの対象だけに限定しました。
 
-`scripts/test_release.py`の16試験で、正常配布、改変・欠落・重複・混入の拒否、ignored/untracked入力の除外、同一状態からの再現性を確認しました。契約167件＋EXT-01、両方式各71件の配備前検査、隔離2.3.2でのsrc.rock直接導入も再確認しています。handler/schemaは変更しておらず、以下の実Gateway・実client・稼働配信の先行証拠とsource hashが同じです。この点検では稼働配備・新しい推論・Cost保存試験を行っていません。
+`scripts/test_release.py`の17試験で、正常配布、改変・欠落・重複・混入の拒否、ignored/untracked入力の除外、同一状態からの再現性を確認しました。独立レビューで見つかった生成元の親ディレクトリsymlinkも、先行するhandler/schema読取とnestedな収録パスの両方で拒否するよう修正し、実symlink回帰を追加しています。契約167件＋EXT-01、両方式各71件の配備前検査、隔離2.3.2でのsrc.rock直接導入も再確認しています。handler/schemaは変更しておらず、以下の実Gateway・実client・稼働配信の先行証拠とsource hashが同じです。この点検では稼働配備・新しい推論・Cost保存試験を行っていません。
 
-CIへ16試験と`--require-clean`を追加しました。CIの成功は独立したコードレビューや利用者の採用判断を代替しません。checksumの整合検査だけで配布元の真正性を保証するものでもありません。
+CIへ17試験と`--require-clean`を追加しました。CIの成功は独立したコードレビューや利用者の採用判断を代替しません。checksumの整合検査だけで配布元の真正性を保証するものでもありません。
 
 ## main・通常repo・Bot拡張の検証
 
