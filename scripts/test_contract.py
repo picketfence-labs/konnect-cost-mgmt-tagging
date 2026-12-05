@@ -35,7 +35,7 @@ def main():
     }
     report['case_definition_sha256'] = hashlib.sha256((ROOT / 'tests/cases.json').read_bytes()).hexdigest()
     report['regression_definition_sha256'] = {name: hashlib.sha256((ROOT / 'tests' / name).read_bytes()).hexdigest()
-        for name in ['codex-body-cases.json', 'claude-system-cases.json']}
+        for name in ['codex-body-cases.json', 'claude-system-cases.json', 'layout-project-cases.json']}
     report['harness_sha256'] = hashlib.sha256((ROOT / 'tests/contract.lua').read_bytes()).hexdigest()
     output = ROOT / 'test-results/contract.json'
     output.parent.mkdir(exist_ok=True)

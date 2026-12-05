@@ -28,7 +28,7 @@ def main():
     output = ROOT / 'dist' / ('v' + version)
     output.mkdir(parents=True, exist_ok=True)
     sources = [ROOT / p for p in ['README.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', rockspec]]
-    for directory in ['kong', 'docs', 'tests', 'scripts']:
+    for directory in ['kong', 'docs', 'tests', 'scripts', 'examples']:
         sources += [p for p in (ROOT / directory).rglob('*')
                     if p.is_file() and (p.suffix in {'.lua', '.json', '.md', '.py'} or p.name == 'Dockerfile.package-test')
                     and '__pycache__' not in p.parts]

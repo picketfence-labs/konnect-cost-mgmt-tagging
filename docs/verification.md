@@ -2,6 +2,22 @@
 
 開発版0.1.0の確認範囲を記録します。元の83件の定義は初期状態のまま保持し、実測結果は非公開の`test-results/`へ保存します。設定・要求の契約試験、隔離Gateway、実clientの要求構築、Local AI Gatewayの保存イベントを区別します。
 
+## main・通常repo・Bot拡張の検証
+
+`repository_project`／`bot_project`とfeature別`project_rules`を追加しました。新しい2機能は既定false、生成する既定Policyは従来のWorktree機能のみです。既存Project優先、共通rewrite、要求間cacheなしを維持します。
+
+| 検証 | 結果 | 条件 |
+|---|---|---|
+| 実装前の追加65ケース | 要求44件が旧schemaで拒否されることを確認 | 不正設定21件は旧版でも拒否。旧96件は合格。`layout-before.json` |
+| 最終契約 | 167件＋EXT-01合格 | 元96件＋追加71件。schemaとhandler、要求PDKは模擬。`contract.json` |
+| 配備前入口 | Streaming/installed各71件合格 | 実際のvalidatorに接続。不正21件は拒否、実行時も本文未読・無変更。`preflight.json` |
+| 実Kong/PDK/strict | 両方式各142ケース群合格 | 追加50要求、旧92群、32MiB・本文byte列・SSEを含む。capture adapter使用。`layout-gateway.json` |
+| 実client要求の再投入 | 15/15要求でProject一致 | 先行調査のCodex0.174.0/Claude2.1.335、main/repo/Botのlocalhost固定応答要求を製品handlerへ再投入。`layout-native.json` |
+
+追加71件は要求50件と不正設定21件です。初期65件を実装前に定義し、null規則・feature省略・128規則・256 Unicode文字・本文cwd一致/競合の6件を追加しました。元の期待値は変更していません。ルールのcross-field条件をschema callbackにせず、handlerの純粋な検査関数と配備前入口で共有します。CPへのapplyもこの検査を書込前に実行します。
+
+実clientは実HOME/資格情報・外向き通信を隔離した模擬API試験で、実Orca Bot scheduler/購読経路の新受入ではありません。この拡張のCP/DP配信、main等のランチャー解除、稼働Cost保存とschema移行・復旧は未実施です。既存の稼働版をこの拡張へ更新したとは報告しません。schemaも変更するため、参照中typeへのhandler PUTだけでは導入できません。
+
 ## 実行結果
 
 | 検証 | 結果と証拠 | 確認した範囲 |

@@ -159,3 +159,81 @@ FB-01〜03は通常・nested・compactionの本文cwd、FB-04〜05は既存Proje
 [claude-system-cases.json](../tests/claude-system-cases.json)の18件は、実Claude Code 2.1.335でnative環境がsystem由来の統合テキストへ移る条件から作成した合成ケースです。実要求・個人path・client内部コードは含めません。既存63契約とCodex15回帰の期待値は保持します。
 
 SYS-01〜03はsystem文字列・text block・大きなpreamble後の環境節、SYS-04〜08は次節への漏出・コード引用・blockquote・user引用・tool_resultの除外、SYS-09〜10は矛盾、SYS-11〜13は既存Project／feature／client選択による解析スキップ、SYS-14〜18は型・CRLF・環境節上限・system role・後続節の分離を検証します。修正前の見落としを検出してから実装へ接続します。
+
+## main・通常repo・Bot向け追加ケース
+
+実装前に`tests/layout-project-cases.json`へ追加しました。既存の期待値は維持します。配備前の交差条件はhandlerと共通の設定検査で判定します。
+
+| ID | 確認内容 |
+|---|---|
+| `LAY-01` | codex: 通常repo配下 |
+| `LAY-02` | codex: main別名 |
+| `LAY-03` | codex: Bot規則 |
+| `LAY-04` | codex: Bot別名 |
+| `LAY-05` | codex: 標準Worktree |
+| `LAY-06` | codex: root境界外 |
+| `LAY-07` | codex: repo集合root |
+| `LAY-08` | codex: Bot集合root |
+| `LAY-09` | codex: 未知配置 |
+| `LAY-10` | codex: dotdot |
+| `LAY-11` | codex: Unicode |
+| `LAY-12` | codex: repository_project無効の固定規則 |
+| `LAY-13` | codex: bot_project無効の固定規則 |
+| `LAY-14` | codex: 既存Project優先 ['caller-project'] |
+| `LAY-15` | codex: 既存Project優先 [''] |
+| `LAY-16` | codex: 既存Project優先 ['a', 'b'] |
+| `LAY-17` | codex: 対象外client |
+| `LAY-18` | codex: 全feature既定無効 |
+| `LAY-19` | codex: Orca無効でもrepo導出 |
+| `LAY-20` | codex: sessionを跨いだmainとBot |
+| `LAY-21` | claude: 通常repo配下 |
+| `LAY-22` | claude: main別名 |
+| `LAY-23` | claude: Bot規則 |
+| `LAY-24` | claude: Bot別名 |
+| `LAY-25` | claude: 標準Worktree |
+| `LAY-26` | claude: root境界外 |
+| `LAY-27` | claude: repo集合root |
+| `LAY-28` | claude: Bot集合root |
+| `LAY-29` | claude: 未知配置 |
+| `LAY-30` | claude: dotdot |
+| `LAY-31` | claude: Unicode |
+| `LAY-32` | claude: repository_project無効の固定規則 |
+| `LAY-33` | claude: bot_project無効の固定規則 |
+| `LAY-34` | claude: 既存Project優先 ['caller-project'] |
+| `LAY-35` | claude: 既存Project優先 [''] |
+| `LAY-36` | claude: 既存Project優先 ['a', 'b'] |
+| `LAY-37` | claude: 対象外client |
+| `LAY-38` | claude: 全feature既定無効 |
+| `LAY-39` | claude: Orca無効でもrepo導出 |
+| `LAY-40` | claude: sessionを跨いだmainとBot |
+| `LAY-41` | Codex本文fallback main |
+| `LAY-42` | Codex本文fallback orca-bot-vault |
+| `LAY-43` | 最長root優先 |
+| `LAY-44` | 明示規則を標準導出より優先 |
+| `LAY-45` | 設定拒否: relative root |
+| `LAY-46` | 設定拒否: root slash |
+| `LAY-47` | 設定拒否: trailing slash |
+| `LAY-48` | 設定拒否: dot root |
+| `LAY-49` | 設定拒否: dotdot root |
+| `LAY-50` | 設定拒否: double slash |
+| `LAY-51` | 設定拒否: unknown mode |
+| `LAY-52` | 設定拒否: unknown feature |
+| `LAY-53` | 設定拒否: mode feature mismatch |
+| `LAY-54` | 設定拒否: 固定Projectなし |
+| `LAY-55` | 設定拒否: 不要Project |
+| `LAY-56` | 設定拒否: 空Project |
+| `LAY-57` | 設定拒否: 長すぎるProject |
+| `LAY-58` | 設定拒否: 制御文字Project |
+| `LAY-59` | 設定拒否: 不正UTF8相当の制御root |
+| `LAY-60` | 設定拒否: root長超過 |
+| `LAY-61` | 設定拒否: 同root競合 |
+| `LAY-62` | 設定拒否: 同root重複 |
+| `LAY-63` | 設定拒否: 規則129件 |
+| `LAY-64` | 設定拒否: flags文字列 |
+| `LAY-65` | 設定拒否: 未知の規則field |
+| `LAY-66` | 明示null規則は空規則として旧Worktreeを維持 |
+| `LAY-67` | repoだけ有効・他feature省略 |
+| `LAY-68` | 規則数の上限128を受理 |
+| `LAY-69` | 固定ProjectのUnicode256文字を受理 |
+| `LAY-70` | 本文fallbackの複数cwd 同Project |
+| `LAY-71` | 本文fallbackの複数cwd 競合 |

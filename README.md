@@ -13,12 +13,14 @@ Claudeのcompact後にsystem欄へ統合されたnative環境を認識する修�
 ## 初期スコープ
 
 - 対象をClaude Code、Codex、対応する全クライアントから選択する。
-- OrcaのWorktreeパスをCost ManagementのProjectへ紐付ける機能を選択できる。
+- Orca Worktree、配置規則で指定したmain・通常repo・BotのProject導出を個別に選択できる。
 - タグ付け機能ごとに有効・無効を設定する。
 - ポリシーを別実装に分岐せず、対象クライアントやタグ付け機能を追加できる。
 - 共通のLua実装で、DPへの設置とPlugin Streamingによる配布に対応する。
 
 初期機能では、要求中のパスからOrcaのWorktree名を取り出してProject値に使います。Worktreeごとの対応表は必須にしません。既存Projectタグがある場合はその値を優先し、Project導出をスキップします。公開する設定例には架空のパスとProject名を使います。
+
+main・通常repo・Botは[設定例](examples/layout-policy.json)のパス規則と固定別名で導出します。新しい`repository_project`／`bot_project`は既定falseです。機械固有の設定をGateway側へ置き、既存Projectを優先します。branchや任意Git rootを発見する機能ではなく、cwdのない補助要求は欠測です。
 
 ## 配布方式の案
 

@@ -68,6 +68,7 @@ def main():
     if args.action == 'apply' and current_policy and current_policy.get('condition') != policy.get('condition'):
         raise SystemExit('既存Policyのconditionが異なります。自動変更しません。')
     if args.action == 'apply':
+        subprocess.run(['python3', '-I', '-B', str(ROOT / 'scripts/validate_policy.py'), '--definition', str(args.release / 'streaming/custom-policy.json'), '--policy', str(args.release / 'streaming/policy.json')], check=True)
         if not current_type: api('post', '/custom-policies', args.release / 'streaming/custom-policy.json')
         if not current_policy: api('post', '/policies', args.release / 'streaming/policy.json')
     else:

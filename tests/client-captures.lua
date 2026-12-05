@@ -9,7 +9,7 @@ local h=assert(loadfile(arg[1].."/kong/plugins/cost-mgmt-tagging/handler.lua"))(
 local results,failed={},0
 for _,r in ipairs(records) do
  current=r;project=nil;body_reads=0;header_table={};for k,v in pairs(r.headers) do header_table[k:lower()]=v end
- local ok,err=pcall(h.rewrite,h,{client="all",features={orca_project=true}})
+ local ok,err=pcall(h.rewrite,h,r.config or {client="all",features={orca_project=true}})
  if not ok or project~=r.expected_project then failed=failed+1 end
  results[#results+1]={phase=r.phase,path=r.path,status=(ok and project==r.expected_project) and "pass" or "fail",
   project=project,expected_project=r.expected_project,body_reads=body_reads,error=not ok and tostring(err) or nil}

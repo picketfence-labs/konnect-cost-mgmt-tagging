@@ -3,7 +3,7 @@ local http = require("resty.http")
 local function read(path) local f=assert(io.open(path,"rb")); local s=f:read("*a"); f:close(); return s end
 local config=assert(json.decode(read("/fixture/config.json")))
 local cases=assert(json.decode(read("/repo/tests/cases.json")))
-for _,filename in ipairs({"codex-body-cases.json", "claude-system-cases.json"}) do
+for _,filename in ipairs({"codex-body-cases.json", "claude-system-cases.json", "layout-project-cases.json"}) do
   local extra=assert(json.decode(read("/repo/tests/"..filename)))
   for _,case in ipairs(extra.cases) do cases.cases[#cases.cases+1]=case end
 end

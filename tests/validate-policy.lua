@@ -15,8 +15,13 @@ assert(accepted,json.encode(problems))
 local s=assert(Schema.new(schema))
 local data=assert(s:process_auto_fields({config=policy.config},"insert"))
 local ok,err=s:validate(data);assert(ok,json.encode(err))
+local h
+if def.type=="streaming" then h=assert(loadstring(def.handler))()
+else h=assert(loadfile("/repo/kong/plugins/cost-mgmt-tagging/handler.lua"))() end
+if h.validate_config then
+ local valid,reason=h.validate_config(data.config);assert(valid,reason)
+elseif policy.config.project_rules then error("設定規則を検査できないhandlerです") end
 if def.type=="streaming" then
- local h=assert(loadstring(def.handler))()
  assert(type(h.PRIORITY)=="number" and type(h.VERSION)=="string","handlerの版/優先度がありません")
  assert(type(h.rewrite)=="function" and h.init_worker==nil,"global rewriteの実行契約と異なります")
 end

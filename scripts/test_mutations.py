@@ -14,7 +14,11 @@ def main():
         ('existing-project', 'if kong.request.get_header("ai-cost-project") ~= nil then return end',
          'if false then return end', 'EX-'),
         ('nested-worktree', '  return name\nend', '  return path:match("([^/]+)$")\nend', 'CLA-02'),
-        ('feature-switch', 'if conf.features[rule.key] == true then', 'if true then', 'SW-'),
+        ('feature-switch', 'if (rule.enabled and rule.enabled(conf)) or (not rule.enabled and conf.features[rule.key] == true) then', 'if true then', 'SW-'),
+        ('root-boundary', 'path:sub(1, #rule.root + 1) == rule.root .. "/"',
+         'path:sub(1, #rule.root) == rule.root', 'LAY-'),
+        ('longest-root', '#rule.root > length', '#rule.root < length', 'LAY-'),
+        ('duplicate-root', 'if seen[rule.root] then', 'if false then', 'LAY-'),
     ]
     results = []
     for name, before, after, required_case in mutations:

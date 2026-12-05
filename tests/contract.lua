@@ -19,18 +19,24 @@ local function equal(actual, wanted, label)
 end
 local catalog = assert(json.decode(read(root .. "/tests/cases.json")))
 local initial_count=#catalog.cases
-for _,filename in ipairs({"codex-body-cases.json", "claude-system-cases.json"}) do
+for _,filename in ipairs({"codex-body-cases.json", "claude-system-cases.json", "layout-project-cases.json"}) do
  local extra_file=assert(io.open(root.."/tests/"..filename,"r"))
  local extra=assert(json.decode(extra_file:read("*a")));extra_file:close()
  for _,case in ipairs(extra.cases) do catalog.cases[#catalog.cases+1]=case end
 end
 local definition = assert(loadfile(root .. "/kong/plugins/cost-mgmt-tagging/schema.lua"))()
 local schema = assert(Schema.new(definition))
+local handler
 local function configured(conf)
   local data, err = schema:process_auto_fields({ config = copy(conf) }, "insert")
   if not data then return nil, err end
   local ok, errors = schema:validate(data)
-  return ok and data.config or nil, errors
+  if not ok then return nil, errors end
+  if handler and handler.validate_config then
+    local valid, reason = handler.validate_config(data.config)
+    if not valid then return nil, reason end
+  end
+  return data.config
 end
 local current, counters, faults
 local function fault(name) if faults[name] then error("SYNTHETIC_PRIVATE_EXCEPTION_794:" .. name) end end
@@ -79,7 +85,7 @@ kong = {
     end
   end },
 }
-local handler = assert(loadfile(root .. "/kong/plugins/cost-mgmt-tagging/handler.lua"))()
+handler = assert(loadfile(root .. "/kong/plugins/cost-mgmt-tagging/handler.lua"))()
 assert(type(handler.rewrite) == "function", "共通rewriteがありません")
 assert(handler.PRIORITY > 700, "Attribution 1.1より先のpriorityが必要です")
 assert(handler.access == nil, "client別access処理は設けません")

@@ -16,7 +16,10 @@ config:
 | 設定 | 値と既定値 |
 |---|---|
 | `client` | `all`、`claude-code`、`codex`。既定値は`all`。 |
-| `features.orca_project` | boolean。既定値は`false`。`true`でWorktree名からProjectを導出する。 |
+| `features.orca_project` | boolean。既定false。標準Worktree名から導出。 |
+| `features.repository_project` | boolean。既定false。repo集合／固定別名の規則を使う。 |
+| `features.bot_project` | boolean。既定false。Bot集合／固定別名の規則を使う。 |
+| `project_rules` | 既定空配列、最大128件。所属feature、絶対root、modeと必要時固定Project。 |
 
 既存の`ai-cost-project`があれば、空値や重複も含めて変更せず、この機能の解析をスキップします。上書きモードはありません。ネイティブのセッション・本人帰属・費用収集は、既存Attributionを使います。
 
@@ -25,6 +28,8 @@ config:
 Codexは`x-codex-turn-metadata.workspaces`を優先します。単一ルートがない通常／compaction要求では、native sessionと要求種別を確認して本文のネイティブ`environment_context`内のcwdを補完元にします。複数ルートや壊れたメタデータでは補完しません。Claudeは`x-claude-code-session-id`でクライアントを識別し、既知のネイティブ環境ブロックからcwdを読みます。compact後にsystemテキストへ統合された定型Environment節にも対応します。任意user本文やtool結果へ探索範囲を広げず、system節の境界・引用除外・候補矛盾を検証します。両クライアントの信号が同時にあれば欠測にします。本文・環境文言の将来変更に対する互換性は、追加fixtureで検証してください。
 
 入力はpath 4,096 byte、Codexメタデータと環境ブロック各64 KiB、本文32 MiB、Project値256 Unicode文字を上限に扱います。長いProjectを切り詰めたり、情報のない要求へ別sessionの値を補ったりしません。ヘッダー取得が不完全な場合も導出しません。
+
+main・通常repo・Botの設定は[合成の完全例](../examples/layout-policy.json)と[規則の仕様](design.md#設定)を参照してください。実配置のrootと既存の集計名はGateway側で指定します。最長root一致・既存Project優先で処理し、規則の重複・種類の不一致等は配備前に拒否します。
 
 ## ローカルで検証する
 
@@ -40,6 +45,12 @@ python3 -I -B scripts/test_contract.py
 
 ```sh
 python3 -I -B scripts/test_mutations.py
+```
+
+main/repo/Botの設定ケースを両配布方式の配備前入口へ通し、不正設定時の本文未読・無変更も検証します。
+
+```sh
+python3 -I -B scripts/test_preflight.py
 ```
 
 実Kong・PDK・strictの試験は次で実行できます。
@@ -96,6 +107,14 @@ DP側で`KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`を設定し、`strict`を維�
 python3 -I -B scripts/validate_policy.py
 ```
 
+例の設定を使う場合も、実際に配備するJSONを明示して検証します。例のパスを実環境へそのまま配備しないでください。
+
+```sh
+python3 -I -B scripts/validate_policy.py --policy examples/layout-policy.json
+```
+
+`konnect_policy.py apply`も生成済み設定のこの検査をCP書込前に呼びます。別途手動更新する時は、変更する定義とPolicyの両方を`--definition`／`--policy`で検査してください。
+
 対象GatewayのDP版・同期状態・既存Policyを読み取り、`GATEWAY_ID`を対象のUUIDへ置き換えて差分を確認します。
 
 ```sh
@@ -137,6 +156,8 @@ python3 -I -B scripts/konnect_policy.py enable --gateway-id GATEWAY_ID
 両操作は既存configとconditionを保持します。DP同期と基準要求を確認し、最終的に選んだ有効状態を保存してください。
 
 handlerの版更新では、旧版の登録JSON・設定・hashを保持します。schemaが同じhandler更新は、KonnectのCustom Policy APIへ必要な定義全体をPUTして反映します。配布helperの`apply`は別内容を自動上書きしないため、版更新にはレビューした明示的な更新操作を使ってください。
+
+main/repo/Bot対応はschemaも変更します。旧handlerだけをPUTする更新では導入できません。稼働type/instanceの旧定義・旧設定を保全し、参照解除又は別名typeへの移行と復旧を先に準備してください。この拡張の稼働適用・標準外ランチャー解除はまだ実行していません。
 
 参照中のschema変更や`installed`／`streaming`の切替は、単なるtype変更PUTでは行えません。参照解除又は別名typeへの移行、DP側の同名衝突回避、旧版への戻し方を先に検証します。DP設置型では旧パッケージ・旧設定へ戻してreloadし、基準要求を確認します。これらの二版更新・方式切替の実行状況は検証記録で区別します。
 
