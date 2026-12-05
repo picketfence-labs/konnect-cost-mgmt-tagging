@@ -1,10 +1,10 @@
 # Konnect Cost Management向けの設定可能なリクエストタグ付け
 
-状態: レビュー用ドラフト。この版に実行コードは含みません。
+状態: 確認済み方針に基づく開発実装あり。導入手順は[installation.md](installation.md)、実行済みと未確認の区別は[verification.md](verification.md)を参照してください。
 
 ## 目的と利用者
 
-AIクライアントのリクエストからCost Management用のタグを自動設定する、再利用可能なポリシーを提供します。Gateway運用者が、対象クライアントと必要なタグ付け機能を選択します。初期機能はOrcaのWorktreeをCost ManagementのProjectへ紐付ける処理です。
+AIクライアントのリクエストからCost Management用のタグを自動設定する、再利用可能なポリシーを提供します。Gateway運用者が、対象クライアントと必要なタグ付け機能を選択します。Project導出には、OrcaのWorktree、配置規則で指定した通常repo・main checkout、Botを個別に選択できます。
 
 ## 要件
 
@@ -13,6 +13,7 @@ AIクライアントのリクエストからCost Management用のタグを自動
 | 対象クライアントの選択 | Claude Code、Codex、対応する全クライアントから設定する。 |
 | 既存Projectの優先 | 既にProjectタグがある要求は、その値を維持してProject導出をスキップする。 |
 | OrcaのProjectタグ付け | 要求中のパスからOrcaのWorktree名を取り出し、Project値に使う。Worktreeごとの対応表は必須にしない。 |
+| repo・main・Bot | 要求のWorkspace/cwdとGateway側の配置規則から導出する。固定別名も設定できる。 |
 | 機能の切替 | タグ付け機能ごとに独立したboolean設定を持つ。 |
 | クライアントの追加 | 共通のタグ付け処理を維持したまま、アダプターを追加する。 |
 | タグの追加 | 名前を持つタグ付け機能として追加し、個別に有効・無効を切り替える。 |
@@ -24,21 +25,49 @@ AIクライアントのリクエストからCost Management用のタグを自動
 
 将来のタグ付け機能は拡張点として扱います。初期リリースへ追加するタグをこの時点で決めたり、未確定の将来機能のためにクライアントへ新しい情報の送信を要求したりしません。
 
-## 設定案
+## 設定
 
-`client`と`features.orca_project`の名称は確認済みです。既定値は下表の案を維持します。実装済みのAPIではありません。
+以下は実装済みの設定です。生成する既定Policyは従来どおり`orca_project: true`だけを有効にし、新しい2機能は既定falseです。完全な合成例は[layout-policy.json](../examples/layout-policy.json)を参照してください。
 
 ```yaml
 config:
   client: all
   features:
     orca_project: true
+    repository_project: true
+    bot_project: true
+  project_rules:
+    - feature: repository_project
+      root: /home/example/repos
+      mode: repository
+    - feature: repository_project
+      root: /home/example/repos/vault
+      mode: fixed
+      project: main
+    - feature: bot_project
+      root: /home/example/.orca/bots
+      mode: bot
+    - feature: bot_project
+      root: /home/example/.orca/bots/bot-2
+      mode: fixed
+      project: orca-bot-vault
 ```
 
-| 設定 | 値と動作の案 |
+| 設定 | 値と動作 |
 |---|---|
-| `client` | `claude-code`、`codex`、`all`。既定値は`all`。`all`は導入したリリースが対応する全クライアントを表す。 |
-| `features.orca_project` | boolean。既定値の案は`false`。`true`でOrcaのWorktree名からProjectを自動設定する。 |
+| `client` | `claude-code`、`codex`、`all`。既定`all`は対応する全クライアント。 |
+| `features.orca_project` | 既定false。標準Orca Worktree名を使う。 |
+| `features.repository_project` | 既定false。所属するrepo規則と固定別名を使う。 |
+| `features.bot_project` | 既定false。所属するBot規則と固定別名を使う。 |
+| `project_rules` | 既定は空配列。最大128規則。`feature`、`root`、`mode`、必要時`project`を指定する。 |
+
+`repository`は集合rootの次の1階層を取り`<repo>-main`、`bot`は同じく`orca-bot-<slug>`にします。配下の`src`をProjectにしません。`fixed`はroot以下へ指定したProjectを使い、任意配置のrepoや既存別名も維持できます。`repository`は`repository_project`、`bot`は`bot_project`に所属させます。`fixed`はどちらにも所属できます。所属featureがfalseなら固定規則も無効です。
+
+既存Project→有効な明示規則の最長root一致→有効な標準Worktree導出→欠測の順です。rootはPOSIX絶対パスで、`/`だけ、末尾slash、重複slash、dot/dotdot、制御文字、不正UTF-8を認めません。パス一致はディレクトリ境界を含みます。同じrootの重複はfeatureの現在のON/OFFにかかわらず拒否し、後日の切替でも競合を作りません。集合root自身にはrepo/Bot名がなく欠測です。
+
+`fixed`には空でない256 Unicode文字以内のProjectが必要です。他modeへ`project`を指定しません。長すぎる値は切り詰めません。rootの上限は4,096 byteです。schemaで型と値域を検査し、交差条件はhandlerの`validate_config`を配備前validatorと実行時で共有します。不正設定が実行時へ届いても、Projectを付けず本文未読で返し、入力原文をログへ出しません。
+
+規則はGateway側の配置宣言です。Git rootの実在、branch名、symlinkの実体、Bot表示名を端末へ照会しません。`-main`は通常checkoutの集計名で、branch判定ではありません。同じ場所でbranchを変更しても同じProjectです。cwdなしの補助要求を補うcacheや新しいclientタグは追加しません。
 
 既存Project優先は固定の動作とし、上書きを許可する設定は設けません。初期仕様では`ai-cost-project`が要求に存在する場合、値を変更せず、この機能のWorktree解析・本文解析をスキップします。空値や重複値もこのポリシーで修復・上書きせず、既設Attributionの入力検証に委ねます。ほかのタグ付け機能を将来追加しても、既存Projectだけを理由に無関係な機能まで停止させません。
 
@@ -54,7 +83,7 @@ config:
 2. タグ付け機能が、その文脈と運用者の設定からタグ候補を生成する。各機能は必要な文脈を明示する。
 3. 出力アダプターが、Cost Managementの文書化された入力仕様を使って対象タグを反映する。既存の帰属情報と呼び出し元の識別を維持する。
 
-処理の入口で、機能の有効・無効と既存Projectを先に確認します。既存Projectがある場合はProject機能のアダプターを呼ばず、Claudeの大きな本文も読みません。
+処理の入口で、機能の有効・無効と既存Projectを先に確認します。3つのProject機能は共通のアダプターを1回だけ呼び、本文を重複デコードしません。既存Projectがある場合はProject機能のアダプターを呼ばず、Claudeの大きな本文も読みません。
 
 初期実装は`handler.lua`と`schema.lua`で自己完結させ、両配布方式で同じファイルを使います。責務は関数と入出力仕様で分離し、モジュール管理の仕組みは導入しません。ソースのモジュール分割が有益になった場合だけ、単一ファイルへまとめるビルド工程を追加します。
 
@@ -62,12 +91,22 @@ config:
 
 | クライアント | 利用候補のネイティブ情報 | 確認版と制約 |
 |---|---|---|
-| Codex | `x-codex-turn-metadata`ヘッダー内のWorkspaceルート | 先行調査の対象はCodex 0.173.0。複数ルートやルート欠落時の扱いを明示する必要がある。 |
+| Codex | `x-codex-turn-metadata`内のWorkspaceルート。限定条件では本文のネイティブ`environment_context`内のcwd | 0.174.0の初回、resume、tool後続、compaction、model変更を実測。0.173.0の先行調査も参照。 |
 | Claude Code | 要求メッセージのネイティブ環境ブロックに含まれる主作業ディレクトリ | 先行調査の対象はClaude Code 2.1.335。生成された文章であり、安定した型付きのパス項目ではない。 |
+
+Codexは単一のWorkspaceルートがあれば本文を読みません。0.174.0ではresume・tool後続・compaction・model変更で`workspaces`が空になる要求を観測しました。`request_kind`が`turn`又は`compaction`で、空でない`session_id`があり、`workspaces`が空又は欠落する場合だけ本文を読みます。Responsesの`input`内のuser messageから、先頭が`<environment_context>`とcwdで始まる既知の環境ブロックを抽出します。XMLの基本文字参照を1回だけ戻します。引用文中の断片・tool出力は探索しません。本文からも特定できなければ欠測です。
+
+複数Workspace、不正なメタデータ、未知の要求種別を本文で救済しません。複数の本文cwdが異なるProjectを示す場合も欠測にします。本文fallbackも同じresolverを使い、同じrepo/Bot規則やWorktreeの配下cwdへの変化は同じProjectです。環境ブロックは利用者も偽装できるため、認証や課金主体の保証には使いません。
 
 特定クライアントを選択した場合は、他のクライアントを処理しません。`all`の場合はネイティブ情報からアダプターを特定します。User-Agentやモデル名からProjectを推測しません。クライアントやWorktree情報が曖昧な場合は、Projectを生成しません。
 
 ネイティブ入力も未検証のメタデータとして扱います。タグをアクセス許可に使ったり、認証済みの課金主体を置き換えたりしません。任意の会話本文からProject名を探したり、要求本文を診断ログへ複写したりしません。
+
+Claudeでは既存のmessages先頭にある環境ブロックに加え、top-levelの`system`（文字列又はtext block配列）と`system` roleのmessageを処理します。compactでsystemテキストが結合されても、行頭の`# Environment`と定型の導入文、同じroot節の`Primary working directory`から抽出します。次のroot節へ探索を伸ばさず、コードフェンスとblockquote内の例は対象にしません。任意user本文の途中やtool結果は探索しません。
+
+結合済みsystem全体には本文上限32MiBを適用し、抽出するEnvironment節には64KiBの上限を適用します。前置きが64KiBを超えていても、環境節そのものが有効なら処理できます。systemとmessagesで環境候補が矛盾すれば欠測です。認証や課金主体の根拠には使いません。
+
+実Orca 2.1.335で発見したcompact後の欠測を、このsystem対応で修正しました。同じcompact済み会話で旧版の欠測→修正版の導出を比較し、修正版で再度compactした後の保存も確認しました。既存Project優先・ランチャー入力は維持し、構成移行の採否とは分けます。詳細は[実地検証](verification.md#実orcaの追加検証)を参照してください。
 
 ### リクエストからOrcaのWorktree名を特定する
 
@@ -85,7 +124,7 @@ Worktree名をProject値にする限り、Worktreeごとの対応表は不要で
 
 両クライアントの抽出とProject出力を、global Policyの同じ`rewrite`へ統一する設計です。Codexだけを早いフェーズにする必須理由はありません。2.3.2のPDKではClaude本文も`rewrite`で読めます。既設Attributionが要求を読む前にProjectを渡し、後段の情報取得による補完だけに依存しない構成にします。
 
-handlerの優先度は、同じ`rewrite`内でAttributionより先に実行される値を検証して採用します。globalの`rewrite`は認証前に動くため、既存Projectの確認を先に行い、入力サイズ・解析条件を制限します。Modelへ紐付けるだけではglobalの`rewrite`と同じ動作にはならない点も配備時に確認します。
+handlerの優先度は`900`で、同じ`rewrite`内のAttribution 1.1の`700`より先に実行します。隔離試験の順序と実地要求の保存タグで確認しています。globalの`rewrite`は認証前に動くため、既存Projectの確認を先に行い、入力サイズ・解析条件を制限します。Modelへ紐付けるだけではglobalの`rewrite`と同じ動作にはならない点も配備時に確認します。
 
 ネイティブのセッション・エージェント情報には既存のAttribution経路を使います。初期機能が出力するのはProject入力だけで、現在の対象は`ai-cost-project`です。セッション、Principal、トークン、費用の収集を再実装しません。
 
@@ -101,7 +140,7 @@ kong/plugins/cost-mgmt-tagging/
   schema.lua
 ```
 
-`cost-mgmt-tagging`は実行時のプラグイン名の案です。リポジトリ名は`picketfence-labs/konnect-cost-mgmt-tagging`です。
+`cost-mgmt-tagging`が実行時のプラグイン名です。リポジトリ名は`picketfence-labs/konnect-cost-mgmt-tagging`です。
 
 各リリースで、次の成果物を提供します。
 
@@ -174,18 +213,18 @@ DP設置型にも、旧パッケージへ戻して必要なreloadを行う更新
 
 最初は合成要求とローカルの模擬上流を使い、その後にLocal AI Gatewayへの適用・実地検証を行います。稼働環境での具体的な差分・試験条件・終了／復旧を準備してから実行します。この範囲に、新しい有料推論や任意の資格情報取得・登録を自動で含めません。
 
-## 実装前にレビューする事項
+## 実装・受入で継続する確認
 
 - 現行以外のOrcaのパス配置をどこまで初期対応に含めるか、要求の実例で確認する。
 - 両クライアントのglobal `rewrite`と既設Attributionの順序を、実AI経路で検証する。
 - パッケージ生成・両方式の検証・Local AI Gateway適用の具体差分と復旧元を整える。
 - 未実装の試験・導入コマンドを実行可能として記載しない。
 
-設定名称、既存Project優先、AI Gateway 2.3.2、Local AI GatewayでのStreaming実地検証、パッケージ生成・リリース検証・更新／復旧、MITライセンスは、確認済みの方針として扱います。
+設定名称とmain/repo/Bot規則、既存Project優先、AI Gateway 2.3.2、Local AI GatewayでのStreaming実地検証、パッケージ生成・リリース検証・更新／復旧、MITライセンスは、確認済みの方針として扱います。
 
 ## 次の成果物
 
-schema、アダプター、初期タグ付け機能、パッケージビルド、配備用補助ツールの実装前に、本書をレビューします。実行コードの変更は作業用ブランチとプルリクエストで提出し、保守担当者がレビュー・mergeします。
+schema、アダプター、初期タグ付け機能、パッケージビルド、配備用補助ツールを実装しています。実行コードの変更は作業用ブランチとプルリクエストで提出し、保守担当者がレビュー・mergeします。残る受入検証は検証記録に従って進めます。
 
 ドキュメントの本文・見出し・説明は日本語で記載します。設定キー、コマンド、ファイル名、固有名詞は原表記を維持します。
 

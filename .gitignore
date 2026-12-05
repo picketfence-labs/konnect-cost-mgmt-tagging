@@ -9,3 +9,5 @@ dist/
 .rocks/
 .claude/settings.local.json
 test-results/
+__pycache__/
+*.pyc

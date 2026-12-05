@@ -1,6 +1,6 @@
 # 実装前のテストケース
 
-状態: ケース定義と合成入力を準備済み。Policyの実行コードとテストharnessは未実装で、以下のケースはすべて未実行です。先行試験の合格を、このケース群の合格へ転記しません。
+状態: 実装前に確定したケース定義と合成入力です。定義の初期状態は`not_run`で保持し、実装後の結果は[検証記録](verification.md)と`test-results/`へ別に保存します。以下の全件が合格したという意味ではありません。先行試験の合格を、このケース群の合格へ転記しません。
 
 正本データは[tests/cases.json](../tests/cases.json)です。[合成要求](../tests/fixtures/)と、実装時に接続する契約試験の期待値を用意しています。[設計](design.md)の要件から作成し、実装の内部構造をそのまま正解にしていません。
 
@@ -147,3 +147,93 @@ JSONに前提環境、操作、期待結果、証拠、終了処理を収録し�
 現行以外のOrca配置、補助要求のnative情報、実AI経路の最終priority等は、実装・実地検証で証拠を補います。同名Worktreeが別repoでも同じProject値になる動作は、現行設計どおりに試験します。その他の識別が必要な要求は、既存Projectタグで区別します。
 
 将来featureの独立性は試験用doubleで確認する計画であり、新しい製品タグを初期スコープへ追加するものではありません。
+
+## 実要求で追加したCodex回帰ケース
+
+元の63契約と20統合定義は保持します。Codex 0.174.0の実要求で空のWorkspaceを観測したため、[追加15ケース](../tests/codex-body-cases.json)を別に用意しました。元の欠測ケースは補助要求やnative sessionなしの入力であり、その期待値を変更していません。
+
+FB-01〜03は通常・nested・compactionの本文cwd、FB-04〜05は既存Projectと有効ヘッダーによる本文未読、FB-06〜09は曖昧／不正なメタデータ・prewarm・session欠落の非救済、FB-10〜13は引用・矛盾・tool出力・別clientの除外、FB-14はXML基本文字参照、FB-15は同Worktree内のcwd変化を検証します。
+
+## Claudeのsystem環境に対する追加回帰
+
+[claude-system-cases.json](../tests/claude-system-cases.json)の18件は、実Claude Code 2.1.335でnative環境がsystem由来の統合テキストへ移る条件から作成した合成ケースです。実要求・個人path・client内部コードは含めません。既存63契約とCodex15回帰の期待値は保持します。
+
+SYS-01〜03はsystem文字列・text block・大きなpreamble後の環境節、SYS-04〜08は次節への漏出・コード引用・blockquote・user引用・tool_resultの除外、SYS-09〜10は矛盾、SYS-11〜13は既存Project／feature／client選択による解析スキップ、SYS-14〜18は型・CRLF・環境節上限・system role・後続節の分離を検証します。修正前の見落としを検出してから実装へ接続します。
+
+## main・通常repo・Bot向け追加ケース
+
+実装前に`tests/layout-project-cases.json`へ追加しました。既存の期待値は維持します。配備前の交差条件はhandlerと共通の設定検査で判定します。
+
+| ID | 確認内容 |
+|---|---|
+| `LAY-01` | codex: 通常repo配下 |
+| `LAY-02` | codex: main別名 |
+| `LAY-03` | codex: Bot規則 |
+| `LAY-04` | codex: Bot別名 |
+| `LAY-05` | codex: 標準Worktree |
+| `LAY-06` | codex: root境界外 |
+| `LAY-07` | codex: repo集合root |
+| `LAY-08` | codex: Bot集合root |
+| `LAY-09` | codex: 未知配置 |
+| `LAY-10` | codex: dotdot |
+| `LAY-11` | codex: Unicode |
+| `LAY-12` | codex: repository_project無効の固定規則 |
+| `LAY-13` | codex: bot_project無効の固定規則 |
+| `LAY-14` | codex: 既存Project優先 ['caller-project'] |
+| `LAY-15` | codex: 既存Project優先 [''] |
+| `LAY-16` | codex: 既存Project優先 ['a', 'b'] |
+| `LAY-17` | codex: 対象外client |
+| `LAY-18` | codex: 全feature既定無効 |
+| `LAY-19` | codex: Orca無効でもrepo導出 |
+| `LAY-20` | codex: sessionを跨いだmainとBot |
+| `LAY-21` | claude: 通常repo配下 |
+| `LAY-22` | claude: main別名 |
+| `LAY-23` | claude: Bot規則 |
+| `LAY-24` | claude: Bot別名 |
+| `LAY-25` | claude: 標準Worktree |
+| `LAY-26` | claude: root境界外 |
+| `LAY-27` | claude: repo集合root |
+| `LAY-28` | claude: Bot集合root |
+| `LAY-29` | claude: 未知配置 |
+| `LAY-30` | claude: dotdot |
+| `LAY-31` | claude: Unicode |
+| `LAY-32` | claude: repository_project無効の固定規則 |
+| `LAY-33` | claude: bot_project無効の固定規則 |
+| `LAY-34` | claude: 既存Project優先 ['caller-project'] |
+| `LAY-35` | claude: 既存Project優先 [''] |
+| `LAY-36` | claude: 既存Project優先 ['a', 'b'] |
+| `LAY-37` | claude: 対象外client |
+| `LAY-38` | claude: 全feature既定無効 |
+| `LAY-39` | claude: Orca無効でもrepo導出 |
+| `LAY-40` | claude: sessionを跨いだmainとBot |
+| `LAY-41` | Codex本文fallback main |
+| `LAY-42` | Codex本文fallback orca-bot-vault |
+| `LAY-43` | 最長root優先 |
+| `LAY-44` | 明示規則を標準導出より優先 |
+| `LAY-45` | 設定拒否: 相対root |
+| `LAY-46` | 設定拒否: rootが単独の/ |
+| `LAY-47` | 設定拒否: root末尾の/ |
+| `LAY-48` | 設定拒否: dot節を含むroot |
+| `LAY-49` | 設定拒否: dotdot節を含むroot |
+| `LAY-50` | 設定拒否: 重複する/ |
+| `LAY-51` | 設定拒否: 未知のmode |
+| `LAY-52` | 設定拒否: 未知のfeature |
+| `LAY-53` | 設定拒否: modeとfeatureの不一致 |
+| `LAY-54` | 設定拒否: 固定Projectなし |
+| `LAY-55` | 設定拒否: 不要Project |
+| `LAY-56` | 設定拒否: 空Project |
+| `LAY-57` | 設定拒否: 長すぎるProject |
+| `LAY-58` | 設定拒否: 制御文字Project |
+| `LAY-59` | 設定拒否: 制御文字を含むroot |
+| `LAY-60` | 設定拒否: root長超過 |
+| `LAY-61` | 設定拒否: 同root競合 |
+| `LAY-62` | 設定拒否: 同root重複 |
+| `LAY-63` | 設定拒否: 規則129件 |
+| `LAY-64` | 設定拒否: booleanを文字列で指定 |
+| `LAY-65` | 設定拒否: 未知の規則field |
+| `LAY-66` | 明示null規則は空規則として旧Worktreeを維持 |
+| `LAY-67` | repoだけ有効・他feature省略 |
+| `LAY-68` | 規則数の上限128を受理 |
+| `LAY-69` | 固定ProjectのUnicode256文字を受理 |
+| `LAY-70` | 本文fallbackの複数cwd 同Project |
+| `LAY-71` | 本文fallbackの複数cwd 競合 |

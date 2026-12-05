@@ -1,0 +1,6200 @@
+{
+  "source": "main・通常repo・Bot向けの利用者承認済み設定案。実装前に追加。",
+  "cases": [
+    {
+      "id": "LAY-01",
+      "title": "codex: 通常repo配下",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/example/src/deep\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "example-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-02",
+      "title": "codex: main別名",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault/nested\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-03",
+      "title": "codex: Bot規則",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/.orca/bots/review/nested\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-review"
+        }
+      ]
+    },
+    {
+      "id": "LAY-04",
+      "title": "codex: Bot別名",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/.orca/bots/bot-2/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-vault"
+        }
+      ]
+    },
+    {
+      "id": "LAY-05",
+      "title": "codex: 標準Worktree",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/orca/workspaces/repo/project-a/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "LAY-06",
+      "title": "codex: root境界外",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos-extra/example\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-07",
+      "title": "codex: repo集合root",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-08",
+      "title": "codex: Bot集合root",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/.orca/bots\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-09",
+      "title": "codex: 未知配置",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/unknown/repo/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-10",
+      "title": "codex: dotdot",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/../other\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-11",
+      "title": "codex: Unicode",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/\\u691c\\u8a3c\\u7528\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "検証用-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-12",
+      "title": "codex: repository_project無効の固定規則",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": false,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-13",
+      "title": "codex: bot_project無効の固定規則",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": false
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/.orca/bots/bot-2/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-14",
+      "title": "codex: 既存Project優先 ['caller-project']",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "LAY-15",
+      "title": "codex: 既存Project優先 ['']",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "ai-cost-project",
+              ""
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            ""
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "LAY-16",
+      "title": "codex: 既存Project優先 ['a', 'b']",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "ai-cost-project",
+              "a"
+            ],
+            [
+              "ai-cost-project",
+              "b"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "a",
+            "b"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "LAY-17",
+      "title": "codex: 対象外client",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "claude-code",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-18",
+      "title": "codex: 全feature既定無効",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {},
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-19",
+      "title": "codex: Orca無効でもrepo導出",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": false,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/example/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "example-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-20",
+      "title": "codex: sessionを跨いだmainとBot",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/vault\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/.orca/bots/review\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/unknown\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "main"
+        },
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-review"
+        },
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-21",
+      "title": "claude: 通常repo配下",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/example/src/deep\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "example-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-22",
+      "title": "claude: main別名",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault/nested\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-23",
+      "title": "claude: Bot規則",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/.orca/bots/review/nested\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-review"
+        }
+      ]
+    },
+    {
+      "id": "LAY-24",
+      "title": "claude: Bot別名",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/.orca/bots/bot-2/src\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-vault"
+        }
+      ]
+    },
+    {
+      "id": "LAY-25",
+      "title": "claude: 標準Worktree",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/orca/workspaces/repo/project-a/src\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "LAY-26",
+      "title": "claude: root境界外",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos-extra/example\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-27",
+      "title": "claude: repo集合root",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-28",
+      "title": "claude: Bot集合root",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/.orca/bots\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-29",
+      "title": "claude: 未知配置",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /unknown/repo/src\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-30",
+      "title": "claude: dotdot",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/../other\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-31",
+      "title": "claude: Unicode",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/検証用\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "検証用-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-32",
+      "title": "claude: repository_project無効の固定規則",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": false,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault/src\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-33",
+      "title": "claude: bot_project無効の固定規則",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": false
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/.orca/bots/bot-2/src\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-34",
+      "title": "claude: 既存Project優先 ['caller-project']",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "LAY-35",
+      "title": "claude: 既存Project優先 ['']",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "ai-cost-project",
+              ""
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            ""
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "LAY-36",
+      "title": "claude: 既存Project優先 ['a', 'b']",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "ai-cost-project",
+              "a"
+            ],
+            [
+              "ai-cost-project",
+              "b"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "a",
+            "b"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "LAY-37",
+      "title": "claude: 対象外client",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "codex",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-38",
+      "title": "claude: 全feature既定無効",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {},
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-39",
+      "title": "claude: Orca無効でもrepo導出",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": false,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/example/src\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "example-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-40",
+      "title": "claude: sessionを跨いだmainとBot",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/repos/vault\\n# Next\\n合成の後続\", \"messages\": []}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /fixture/.orca/bots/review\\n# Next\\n合成の後続\", \"messages\": []}"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/messages",
+          "headers": [
+            [
+              "x-claude-code-session-id",
+              "synthetic-session"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"system\": \"# Instructions\\n合成の前置き\\n# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /unknown\\n# Next\\n合成の後続\", \"messages\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "main"
+        },
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-review"
+        },
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "LAY-41",
+      "title": "Codex本文fallback main",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\"}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": \"<environment_context>\\n<cwd>/fixture/repos/vault/src</cwd>\\n</environment_context>\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-42",
+      "title": "Codex本文fallback orca-bot-vault",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\"}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": \"<environment_context>\\n<cwd>/fixture/.orca/bots/bot-2/nested</cwd>\\n</environment_context>\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "orca-bot-vault"
+        }
+      ]
+    },
+    {
+      "id": "LAY-43",
+      "title": "最長root優先",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/example/sub",
+            "mode": "fixed",
+            "project": "specific"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/example/sub/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "specific"
+        }
+      ]
+    },
+    {
+      "id": "LAY-44",
+      "title": "明示規則を標準導出より優先",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/orca/workspaces/repo/project-a",
+            "mode": "fixed",
+            "project": "explicit-alias"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/orca/workspaces/repo/project-a/src\": {}}}"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": "{\"input\": []}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "explicit-alias"
+        }
+      ]
+    },
+    {
+      "id": "LAY-45",
+      "title": "設定拒否: 相対root",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "relative",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-46",
+      "title": "設定拒否: rootが単独の/",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-47",
+      "title": "設定拒否: root末尾の/",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-48",
+      "title": "設定拒否: dot節を含むroot",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/./repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-49",
+      "title": "設定拒否: dotdot節を含むroot",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/../repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-50",
+      "title": "設定拒否: 重複する/",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture//repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-51",
+      "title": "設定拒否: 未知のmode",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "unknown"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-52",
+      "title": "設定拒否: 未知のfeature",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "orca_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-53",
+      "title": "設定拒否: modeとfeatureの不一致",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "bot"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-54",
+      "title": "設定拒否: 固定Projectなし",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "fixed"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-55",
+      "title": "設定拒否: 不要Project",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository",
+            "project": "unused"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-56",
+      "title": "設定拒否: 空Project",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "fixed",
+            "project": ""
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-57",
+      "title": "設定拒否: 長すぎるProject",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "fixed",
+            "project": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-58",
+      "title": "設定拒否: 制御文字Project",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "fixed",
+            "project": "bad\nvalue"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-59",
+      "title": "設定拒否: 制御文字を含むroot",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/\nrepo",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-60",
+      "title": "設定拒否: root長超過",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-61",
+      "title": "設定拒否: 同root競合",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "fixed",
+            "project": "conflict"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-62",
+      "title": "設定拒否: 同root重複",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-63",
+      "title": "設定拒否: 規則129件",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/0",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/1",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/2",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/3",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/4",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/5",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/6",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/7",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/8",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/9",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/10",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/11",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/12",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/13",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/14",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/15",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/16",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/17",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/18",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/19",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/20",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/21",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/22",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/23",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/24",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/25",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/26",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/27",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/28",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/29",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/30",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/31",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/32",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/33",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/34",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/35",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/36",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/37",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/38",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/39",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/40",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/41",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/42",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/43",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/44",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/45",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/46",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/47",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/48",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/49",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/50",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/51",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/52",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/53",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/54",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/55",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/56",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/57",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/58",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/59",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/60",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/61",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/62",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/63",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/64",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/65",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/66",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/67",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/68",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/69",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/70",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/71",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/72",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/73",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/74",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/75",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/76",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/77",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/78",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/79",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/80",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/81",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/82",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/83",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/84",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/85",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/86",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/87",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/88",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/89",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/90",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/91",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/92",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/93",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/94",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/95",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/96",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/97",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/98",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/99",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/100",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/101",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/102",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/103",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/104",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/105",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/106",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/107",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/108",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/109",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/110",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/111",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/112",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/113",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/114",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/115",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/116",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/117",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/118",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/119",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/120",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/121",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/122",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/123",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/124",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/125",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/126",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/127",
+            "mode": "fixed",
+            "project": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/bots/128",
+            "mode": "fixed",
+            "project": "bot"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-64",
+      "title": "設定拒否: booleanを文字列で指定",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": "true",
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-65",
+      "title": "設定拒否: 未知の規則field",
+      "kind": "configuration",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository",
+            "extra": "x"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "request_sent": false
+      }
+    },
+    {
+      "id": "LAY-66",
+      "title": "明示null規則は空規則として旧Worktreeを維持",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": null
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/orca/workspaces/repo/project-a/src\": {}}}"
+            ]
+          ],
+          "body": "{}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "LAY-67",
+      "title": "repoだけ有効・他feature省略",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "repository_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/example/src\": {}}}"
+            ]
+          ],
+          "body": "{}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "example-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-68",
+      "title": "規則数の上限128を受理",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/0",
+            "mode": "fixed",
+            "project": "allowed-0"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/1",
+            "mode": "fixed",
+            "project": "allowed-1"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/2",
+            "mode": "fixed",
+            "project": "allowed-2"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/3",
+            "mode": "fixed",
+            "project": "allowed-3"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/4",
+            "mode": "fixed",
+            "project": "allowed-4"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/5",
+            "mode": "fixed",
+            "project": "allowed-5"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/6",
+            "mode": "fixed",
+            "project": "allowed-6"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/7",
+            "mode": "fixed",
+            "project": "allowed-7"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/8",
+            "mode": "fixed",
+            "project": "allowed-8"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/9",
+            "mode": "fixed",
+            "project": "allowed-9"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/10",
+            "mode": "fixed",
+            "project": "allowed-10"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/11",
+            "mode": "fixed",
+            "project": "allowed-11"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/12",
+            "mode": "fixed",
+            "project": "allowed-12"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/13",
+            "mode": "fixed",
+            "project": "allowed-13"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/14",
+            "mode": "fixed",
+            "project": "allowed-14"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/15",
+            "mode": "fixed",
+            "project": "allowed-15"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/16",
+            "mode": "fixed",
+            "project": "allowed-16"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/17",
+            "mode": "fixed",
+            "project": "allowed-17"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/18",
+            "mode": "fixed",
+            "project": "allowed-18"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/19",
+            "mode": "fixed",
+            "project": "allowed-19"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/20",
+            "mode": "fixed",
+            "project": "allowed-20"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/21",
+            "mode": "fixed",
+            "project": "allowed-21"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/22",
+            "mode": "fixed",
+            "project": "allowed-22"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/23",
+            "mode": "fixed",
+            "project": "allowed-23"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/24",
+            "mode": "fixed",
+            "project": "allowed-24"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/25",
+            "mode": "fixed",
+            "project": "allowed-25"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/26",
+            "mode": "fixed",
+            "project": "allowed-26"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/27",
+            "mode": "fixed",
+            "project": "allowed-27"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/28",
+            "mode": "fixed",
+            "project": "allowed-28"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/29",
+            "mode": "fixed",
+            "project": "allowed-29"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/30",
+            "mode": "fixed",
+            "project": "allowed-30"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/31",
+            "mode": "fixed",
+            "project": "allowed-31"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/32",
+            "mode": "fixed",
+            "project": "allowed-32"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/33",
+            "mode": "fixed",
+            "project": "allowed-33"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/34",
+            "mode": "fixed",
+            "project": "allowed-34"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/35",
+            "mode": "fixed",
+            "project": "allowed-35"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/36",
+            "mode": "fixed",
+            "project": "allowed-36"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/37",
+            "mode": "fixed",
+            "project": "allowed-37"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/38",
+            "mode": "fixed",
+            "project": "allowed-38"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/39",
+            "mode": "fixed",
+            "project": "allowed-39"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/40",
+            "mode": "fixed",
+            "project": "allowed-40"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/41",
+            "mode": "fixed",
+            "project": "allowed-41"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/42",
+            "mode": "fixed",
+            "project": "allowed-42"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/43",
+            "mode": "fixed",
+            "project": "allowed-43"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/44",
+            "mode": "fixed",
+            "project": "allowed-44"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/45",
+            "mode": "fixed",
+            "project": "allowed-45"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/46",
+            "mode": "fixed",
+            "project": "allowed-46"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/47",
+            "mode": "fixed",
+            "project": "allowed-47"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/48",
+            "mode": "fixed",
+            "project": "allowed-48"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/49",
+            "mode": "fixed",
+            "project": "allowed-49"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/50",
+            "mode": "fixed",
+            "project": "allowed-50"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/51",
+            "mode": "fixed",
+            "project": "allowed-51"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/52",
+            "mode": "fixed",
+            "project": "allowed-52"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/53",
+            "mode": "fixed",
+            "project": "allowed-53"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/54",
+            "mode": "fixed",
+            "project": "allowed-54"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/55",
+            "mode": "fixed",
+            "project": "allowed-55"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/56",
+            "mode": "fixed",
+            "project": "allowed-56"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/57",
+            "mode": "fixed",
+            "project": "allowed-57"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/58",
+            "mode": "fixed",
+            "project": "allowed-58"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/59",
+            "mode": "fixed",
+            "project": "allowed-59"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/60",
+            "mode": "fixed",
+            "project": "allowed-60"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/61",
+            "mode": "fixed",
+            "project": "allowed-61"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/62",
+            "mode": "fixed",
+            "project": "allowed-62"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/63",
+            "mode": "fixed",
+            "project": "allowed-63"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/64",
+            "mode": "fixed",
+            "project": "allowed-64"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/65",
+            "mode": "fixed",
+            "project": "allowed-65"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/66",
+            "mode": "fixed",
+            "project": "allowed-66"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/67",
+            "mode": "fixed",
+            "project": "allowed-67"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/68",
+            "mode": "fixed",
+            "project": "allowed-68"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/69",
+            "mode": "fixed",
+            "project": "allowed-69"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/70",
+            "mode": "fixed",
+            "project": "allowed-70"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/71",
+            "mode": "fixed",
+            "project": "allowed-71"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/72",
+            "mode": "fixed",
+            "project": "allowed-72"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/73",
+            "mode": "fixed",
+            "project": "allowed-73"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/74",
+            "mode": "fixed",
+            "project": "allowed-74"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/75",
+            "mode": "fixed",
+            "project": "allowed-75"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/76",
+            "mode": "fixed",
+            "project": "allowed-76"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/77",
+            "mode": "fixed",
+            "project": "allowed-77"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/78",
+            "mode": "fixed",
+            "project": "allowed-78"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/79",
+            "mode": "fixed",
+            "project": "allowed-79"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/80",
+            "mode": "fixed",
+            "project": "allowed-80"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/81",
+            "mode": "fixed",
+            "project": "allowed-81"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/82",
+            "mode": "fixed",
+            "project": "allowed-82"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/83",
+            "mode": "fixed",
+            "project": "allowed-83"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/84",
+            "mode": "fixed",
+            "project": "allowed-84"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/85",
+            "mode": "fixed",
+            "project": "allowed-85"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/86",
+            "mode": "fixed",
+            "project": "allowed-86"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/87",
+            "mode": "fixed",
+            "project": "allowed-87"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/88",
+            "mode": "fixed",
+            "project": "allowed-88"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/89",
+            "mode": "fixed",
+            "project": "allowed-89"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/90",
+            "mode": "fixed",
+            "project": "allowed-90"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/91",
+            "mode": "fixed",
+            "project": "allowed-91"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/92",
+            "mode": "fixed",
+            "project": "allowed-92"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/93",
+            "mode": "fixed",
+            "project": "allowed-93"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/94",
+            "mode": "fixed",
+            "project": "allowed-94"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/95",
+            "mode": "fixed",
+            "project": "allowed-95"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/96",
+            "mode": "fixed",
+            "project": "allowed-96"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/97",
+            "mode": "fixed",
+            "project": "allowed-97"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/98",
+            "mode": "fixed",
+            "project": "allowed-98"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/99",
+            "mode": "fixed",
+            "project": "allowed-99"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/100",
+            "mode": "fixed",
+            "project": "allowed-100"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/101",
+            "mode": "fixed",
+            "project": "allowed-101"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/102",
+            "mode": "fixed",
+            "project": "allowed-102"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/103",
+            "mode": "fixed",
+            "project": "allowed-103"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/104",
+            "mode": "fixed",
+            "project": "allowed-104"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/105",
+            "mode": "fixed",
+            "project": "allowed-105"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/106",
+            "mode": "fixed",
+            "project": "allowed-106"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/107",
+            "mode": "fixed",
+            "project": "allowed-107"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/108",
+            "mode": "fixed",
+            "project": "allowed-108"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/109",
+            "mode": "fixed",
+            "project": "allowed-109"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/110",
+            "mode": "fixed",
+            "project": "allowed-110"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/111",
+            "mode": "fixed",
+            "project": "allowed-111"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/112",
+            "mode": "fixed",
+            "project": "allowed-112"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/113",
+            "mode": "fixed",
+            "project": "allowed-113"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/114",
+            "mode": "fixed",
+            "project": "allowed-114"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/115",
+            "mode": "fixed",
+            "project": "allowed-115"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/116",
+            "mode": "fixed",
+            "project": "allowed-116"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/117",
+            "mode": "fixed",
+            "project": "allowed-117"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/118",
+            "mode": "fixed",
+            "project": "allowed-118"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/119",
+            "mode": "fixed",
+            "project": "allowed-119"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/120",
+            "mode": "fixed",
+            "project": "allowed-120"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/121",
+            "mode": "fixed",
+            "project": "allowed-121"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/122",
+            "mode": "fixed",
+            "project": "allowed-122"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/123",
+            "mode": "fixed",
+            "project": "allowed-123"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/124",
+            "mode": "fixed",
+            "project": "allowed-124"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/125",
+            "mode": "fixed",
+            "project": "allowed-125"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/126",
+            "mode": "fixed",
+            "project": "allowed-126"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/allowed/127",
+            "mode": "fixed",
+            "project": "allowed-127"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/allowed/127/src\": {}}}"
+            ]
+          ],
+          "body": "{}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "allowed-127"
+        }
+      ]
+    },
+    {
+      "id": "LAY-69",
+      "title": "固定ProjectのUnicode256文字を受理",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "fixed",
+            "project": "許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"synthetic-session\", \"request_kind\": \"turn\", \"workspaces\": {\"/fixture/repos/a\": {}}}"
+            ]
+          ],
+          "body": "{}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許許"
+        }
+      ]
+    },
+    {
+      "id": "LAY-70",
+      "title": "本文fallbackの複数cwd 同Project",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"request_kind\": \"compaction\", \"session_id\": \"synthetic-session\"}"
+            ]
+          ],
+          "body": "{\"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": \"<environment_context>\\n<cwd>/fixture/repos/example/src</cwd>\\n</environment_context>\"}, {\"type\": \"message\", \"role\": \"user\", \"content\": \"<environment_context>\\n<cwd>/fixture/repos/example/tests</cwd>\\n</environment_context>\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "example-main"
+        }
+      ]
+    },
+    {
+      "id": "LAY-71",
+      "title": "本文fallbackの複数cwd 競合",
+      "kind": "request",
+      "requirements": [
+        "R-SWITCH",
+        "R-WORKTREE",
+        "R-NATIVE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true,
+          "repository_project": true,
+          "bot_project": true
+        },
+        "project_rules": [
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos",
+            "mode": "repository"
+          },
+          {
+            "feature": "repository_project",
+            "root": "/fixture/repos/vault",
+            "mode": "fixed",
+            "project": "main"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots",
+            "mode": "bot"
+          },
+          {
+            "feature": "bot_project",
+            "root": "/fixture/.orca/bots/bot-2",
+            "mode": "fixed",
+            "project": "orca-bot-vault"
+          }
+        ]
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"request_kind\": \"compaction\", \"session_id\": \"synthetic-session\"}"
+            ]
+          ],
+          "body": "{\"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": \"<environment_context>\\n<cwd>/fixture/repos/example/src</cwd>\\n</environment_context>\"}, {\"type\": \"message\", \"role\": \"user\", \"content\": \"<environment_context>\\n<cwd>/fixture/repos/other/tests</cwd>\\n</environment_context>\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    }
+  ]
+}

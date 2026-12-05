@@ -1,6 +1,6 @@
 # リポジトリの作業規則
 
-設定や実行時の動作を変更する前に、[docs/design.md](docs/design.md)を読んでください。現在のブランチは設計ドラフトであり、リリース済みプラグインではありません。
+設定や実行時の動作を変更する前に、[docs/design.md](docs/design.md)を読んでください。現在は開発実装で、正式リリース前です。[導入・実行手順](docs/installation.md)と[検証範囲](docs/verification.md)を確認してください。
 
 実装前に[docs/test-cases.md](docs/test-cases.md)の入力・期待値を確認してください。`python3 -I -B tests/validate_cases.py`はケース定義の検査であり、Policyの動作試験ではありません。
 

@@ -33,7 +33,7 @@ def main():
     catalog = json.loads((TESTS / 'cases.json').read_text())
     require(catalog['format_version'] == 1, '未対応のケース形式です')
     requirements = catalog['requirements']
-    cases = catalog['cases'] + catalog['integration_cases']
+    cases = catalog['cases'] + catalog['integration_cases'] + json.loads((TESTS / 'layout-project-cases.json').read_text())['cases']
     ids = [case['id'] for case in cases]
     require(len(ids) == len(set(ids)), 'ケースIDが重複しています')
     covered = set()
@@ -80,7 +80,7 @@ def main():
         json.loads(request['body'])
     template = json.loads((TESTS / 'results.template.json').read_text())
     require(template['results'] == [], '結果テンプレートへ合格実績を混入しないでください')
-    print(f'定義検査OK: 契約{len(catalog["cases"])}件、統合{len(catalog["integration_cases"])}件、要件{len(requirements)}件。Policy動作は未実行。')
+    print(f'定義検査OK: 契約{len(cases)-len(catalog["integration_cases"])}件（追加layoutを含む）、統合{len(catalog["integration_cases"])}件、要件{len(requirements)}件。この検査はPolicyを実行しません。')
 
 
 if __name__ == '__main__':

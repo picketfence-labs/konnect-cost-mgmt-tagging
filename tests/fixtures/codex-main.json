@@ -11,7 +11,7 @@
       "{\"workspaces\":{\"/home/fixture/orca/workspaces/example-repo/project-a\":{}}}"
     ],
     [
-      "session_id",
+      "session-id",
       "fixture-codex-session-a"
     ]
   ],

@@ -1,0 +1,4 @@
+FROM kong/kong-ai-gateway:2.3.2
+USER root
+# src.rockの直接導入検査用。稼働DPへ適用・公開しない。
+RUN apt-get update -qq && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
