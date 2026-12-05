@@ -2,6 +2,14 @@
 
 開発版0.1.0の確認範囲を記録します。元の83件の定義は初期状態のまま保持し、実測結果は非公開の`test-results/`へ保存します。設定・要求の契約試験、隔離Gateway、実clientの要求構築、Local AI Gatewayの保存イベントを区別します。
 
+## 公開配布の検証強化
+
+2026-12-05の品質点検で、両登録JSONのschemaを同じ別内容へ変え、checksum一覧を空にした配布物を従来の検証が受理することを確認しました。検証を修正し、成果物・manifest・checksumの完全な一覧、登録schemaと同梱source、両方式のPolicy・LICENSE・版の一致を検査します。生成先の余分なファイルとsymlinkは拒否し、ソース収録はGit追跡済みの対象だけに限定しました。
+
+`scripts/test_release.py`の16試験で、正常配布、改変・欠落・重複・混入の拒否、ignored/untracked入力の除外、同一状態からの再現性を確認しました。契約167件＋EXT-01、両方式各71件の配備前検査、隔離2.3.2でのsrc.rock直接導入も再確認しています。handler/schemaは変更しておらず、以下の実Gateway・実client・稼働配信の先行証拠とsource hashが同じです。この点検では稼働配備・新しい推論・Cost保存試験を行っていません。
+
+CIへ16試験と`--require-clean`を追加しました。CIの成功は独立したコードレビューや利用者の採用判断を代替しません。checksumの整合検査だけで配布元の真正性を保証するものでもありません。
+
 ## main・通常repo・Bot拡張の検証
 
 `repository_project`／`bot_project`とfeature別`project_rules`を追加しました。新しい2機能は既定false、生成する既定Policyは従来のWorktree機能のみです。既存Project優先、共通rewrite、要求間cacheなしを維持します。
@@ -116,8 +124,8 @@ system文字列・text block配列とsystem roleのmessageに対し、rootのEnv
 
 ## 残る確認と公開状態
 
-今回のcompact後Project欠測は修正・実地確認済みです。native子agentの個別Cost照合、すべての将来client版、稼働DPの負荷・複数DP・Konnect上の方式切替全体は別の未確認範囲です。ランチャー設定の移行は今回実施していません。
+compact後Project欠測は修正・実地確認済みです。続く別名schemaの移行では、上記の既存6配置のランチャー設定移行も確認しました。native子agentの個別Cost照合、すべての将来client版、稼働DPの負荷・複数DP・Konnect上の方式切替全体は別の未確認範囲です。
 
 正式Releaseは未公開、PRは未mergeです。元83定義のすべての前提・環境が受入完了したとは報告しません。性能SLOの保証も追加しません。
 
-生の要求本文、個人path、資格情報、実環境ID、製品内部コードは公開repoへ追加しません。通常利用の既存Project優先を維持し、Policyはsystem認識を追加した開発版で有効です。
+生の要求本文、個人path、資格情報、実環境ID、製品内部コードは公開repoへ追加しません。通常利用の既存Project優先を維持し、最終観測では配置規則対応の別名Streaming版が有効、旧版は無効の復旧先として保持しています。この記録は新しいlive readbackを意味しません。

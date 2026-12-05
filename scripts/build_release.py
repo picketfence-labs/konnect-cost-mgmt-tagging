@@ -26,12 +26,27 @@ def main():
     if not (ROOT / rockspec).is_file():
         raise SystemExit('VERSIONと一致するrockspecがありません')
     output = ROOT / 'dist' / ('v' + version)
+    expected = {name + '.tar.gz', 'kong-plugin-cost-mgmt-tagging-' + version + '-1.src.rock',
+                'manifest.json', 'SHA256SUMS'}
+    for mode in ['streaming', 'installed']:
+        expected.update(mode + '/' + item for item in ['LICENSE', 'schema.lua', 'custom-policy.json', 'policy.json'])
+    expected.add('streaming/handler.lua')
+    # 以前の生成物やsymlinkを、新しい配布物へ取り込まない。削除せず利用者へ返す。
+    if output.is_symlink() or output.parent.is_symlink():
+        raise SystemExit('生成先にsymlinkは許可しません')
+    if output.exists():
+        for path in output.rglob('*'):
+            relative = path.relative_to(output).as_posix()
+            if path.is_symlink() or (path.is_file() and relative not in expected) or (path.is_dir() and relative not in {'streaming', 'installed'}):
+                raise SystemExit('生成先に想定外の要素があります: ' + relative)
     output.mkdir(parents=True, exist_ok=True)
     sources = [ROOT / p for p in ['README.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', rockspec]]
-    for directory in ['kong', 'docs', 'tests', 'scripts', 'examples']:
-        sources += [p for p in (ROOT / directory).rglob('*')
-                    if p.is_file() and (p.suffix in {'.lua', '.json', '.md', '.py'} or p.name == 'Dockerfile.package-test')
-                    and '__pycache__' not in p.parts]
+    # ignored/untrackedな要求captureやローカル設定は、拡張子が同じでも配布しない。
+    tracked = subprocess.run(['git', 'ls-files', '-z', '--', 'kong', 'docs', 'tests', 'scripts', 'examples'],
+                             cwd=ROOT, capture_output=True, check=True).stdout.decode().split('\0')
+    sources += [ROOT / name for name in tracked if name
+                and (Path(name).suffix in {'.lua', '.json', '.md', '.py'} or Path(name).name == 'Dockerfile.package-test')
+                and '__pycache__' not in Path(name).parts]
     archive = output / (name + '.tar.gz')
     data = io.BytesIO()
     with tarfile.open(fileobj=data, mode='w', format=tarfile.PAX_FORMAT) as tar:

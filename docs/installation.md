@@ -93,6 +93,15 @@ python3 -I -B scripts/build_release.py
 python3 -I -B scripts/verify_release.py dist/v0.1.0
 ```
 
+正式配布前は`--require-clean`を付けて、差分のある作業コピーからの生成を拒否します。検証は全成果物の一覧とhash、登録JSONと同梱Luaの一致、両方式の設定・LICENSE・版を照合します。チェックサムは配布元の信頼性を証明する署名ではないため、対象commitと配布元も確認してください。
+
+```sh
+python3 -I -B scripts/verify_release.py dist/v0.1.0 --require-clean
+python3 -I -B scripts/test_release.py
+```
+
+後者は一時コピーへ意図的な改変を加え、検出と同一commitからの再現性を確認します。ソースアーカイブはGit追跡済みの対象ファイルだけを収録し、ignored/untrackedなローカル入力を含めません。新しいソースはGitへ追加してから生成してください。生成先に余分なファイルやsymlinkがあればビルドは停止します。必要なファイルを別に保全し、空の生成先からやり直してください。想定外のファイルを削除したり配布物へ取り込んだりはしません。
+
 生成先にはLuaRocksの`.src.rock`、ソースアーカイブ、両方式の登録JSON、schema／handler、LICENSE、manifest、SHA256SUMSを含みます。日時・所有者を固定して生成します。manifestには対象commit、作業差分の有無、ソースと成果物のhashを記録します。正式公開には差分のないcommitを使い、タグ・VERSION・rockspec版を揃えてください。
 
 ## Streaming型で導入する
