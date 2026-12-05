@@ -3307,7 +3307,7 @@
     },
     {
       "id": "LAY-45",
-      "title": "設定拒否: relative root",
+      "title": "設定拒否: 相対root",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3354,7 +3354,7 @@
     },
     {
       "id": "LAY-46",
-      "title": "設定拒否: root slash",
+      "title": "設定拒否: rootが単独の/",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3401,7 +3401,7 @@
     },
     {
       "id": "LAY-47",
-      "title": "設定拒否: trailing slash",
+      "title": "設定拒否: root末尾の/",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3448,7 +3448,7 @@
     },
     {
       "id": "LAY-48",
-      "title": "設定拒否: dot root",
+      "title": "設定拒否: dot節を含むroot",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3495,7 +3495,7 @@
     },
     {
       "id": "LAY-49",
-      "title": "設定拒否: dotdot root",
+      "title": "設定拒否: dotdot節を含むroot",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3542,7 +3542,7 @@
     },
     {
       "id": "LAY-50",
-      "title": "設定拒否: double slash",
+      "title": "設定拒否: 重複する/",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3589,7 +3589,7 @@
     },
     {
       "id": "LAY-51",
-      "title": "設定拒否: unknown mode",
+      "title": "設定拒否: 未知のmode",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3636,7 +3636,7 @@
     },
     {
       "id": "LAY-52",
-      "title": "設定拒否: unknown feature",
+      "title": "設定拒否: 未知のfeature",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3683,7 +3683,7 @@
     },
     {
       "id": "LAY-53",
-      "title": "設定拒否: mode feature mismatch",
+      "title": "設定拒否: modeとfeatureの不一致",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -3969,7 +3969,7 @@
     },
     {
       "id": "LAY-59",
-      "title": "設定拒否: 不正UTF8相当の制御root",
+      "title": "設定拒否: 制御文字を含むroot",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",
@@ -4967,7 +4967,7 @@
     },
     {
       "id": "LAY-64",
-      "title": "設定拒否: flags文字列",
+      "title": "設定拒否: booleanを文字列で指定",
       "kind": "configuration",
       "requirements": [
         "R-SWITCH",

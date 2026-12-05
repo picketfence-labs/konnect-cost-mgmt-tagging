@@ -210,26 +210,26 @@ SYS-01〜03はsystem文字列・text block・大きなpreamble後の環境節、
 | `LAY-42` | Codex本文fallback orca-bot-vault |
 | `LAY-43` | 最長root優先 |
 | `LAY-44` | 明示規則を標準導出より優先 |
-| `LAY-45` | 設定拒否: relative root |
-| `LAY-46` | 設定拒否: root slash |
-| `LAY-47` | 設定拒否: trailing slash |
-| `LAY-48` | 設定拒否: dot root |
-| `LAY-49` | 設定拒否: dotdot root |
-| `LAY-50` | 設定拒否: double slash |
-| `LAY-51` | 設定拒否: unknown mode |
-| `LAY-52` | 設定拒否: unknown feature |
-| `LAY-53` | 設定拒否: mode feature mismatch |
+| `LAY-45` | 設定拒否: 相対root |
+| `LAY-46` | 設定拒否: rootが単独の/ |
+| `LAY-47` | 設定拒否: root末尾の/ |
+| `LAY-48` | 設定拒否: dot節を含むroot |
+| `LAY-49` | 設定拒否: dotdot節を含むroot |
+| `LAY-50` | 設定拒否: 重複する/ |
+| `LAY-51` | 設定拒否: 未知のmode |
+| `LAY-52` | 設定拒否: 未知のfeature |
+| `LAY-53` | 設定拒否: modeとfeatureの不一致 |
 | `LAY-54` | 設定拒否: 固定Projectなし |
 | `LAY-55` | 設定拒否: 不要Project |
 | `LAY-56` | 設定拒否: 空Project |
 | `LAY-57` | 設定拒否: 長すぎるProject |
 | `LAY-58` | 設定拒否: 制御文字Project |
-| `LAY-59` | 設定拒否: 不正UTF8相当の制御root |
+| `LAY-59` | 設定拒否: 制御文字を含むroot |
 | `LAY-60` | 設定拒否: root長超過 |
 | `LAY-61` | 設定拒否: 同root競合 |
 | `LAY-62` | 設定拒否: 同root重複 |
 | `LAY-63` | 設定拒否: 規則129件 |
-| `LAY-64` | 設定拒否: flags文字列 |
+| `LAY-64` | 設定拒否: booleanを文字列で指定 |
 | `LAY-65` | 設定拒否: 未知の規則field |
 | `LAY-66` | 明示null規則は空規則として旧Worktreeを維持 |
 | `LAY-67` | repoだけ有効・他feature省略 |
