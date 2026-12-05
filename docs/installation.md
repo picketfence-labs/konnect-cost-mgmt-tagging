@@ -143,6 +143,8 @@ python3 -I -B scripts/konnect_policy.py status --gateway-id GATEWAY_ID
 
 ## 更新・復旧する
 
+schema変更を伴う別名配信の具体的な切替・復旧順序は、[schema移行・復旧手順](schema-migration.md)を参照してください。
+
 初回配備の復旧では、追加Policyを無効にして、追加前のタグ供給経路へ戻します。認証・Model・Attributionをまとめて再適用しません。
 
 ```sh
@@ -157,7 +159,7 @@ python3 -I -B scripts/konnect_policy.py enable --gateway-id GATEWAY_ID
 
 handlerの版更新では、旧版の登録JSON・設定・hashを保持します。schemaが同じhandler更新は、KonnectのCustom Policy APIへ必要な定義全体をPUTして反映します。配布helperの`apply`は別内容を自動上書きしないため、版更新にはレビューした明示的な更新操作を使ってください。
 
-main/repo/Bot対応はschemaも変更します。旧handlerだけをPUTする更新では導入できません。稼働type/instanceの旧定義・旧設定を保全し、参照解除又は別名typeへの移行と復旧を先に準備してください。この拡張の稼働適用・標準外ランチャー解除はまだ実行していません。
+main/repo/Bot対応はschemaも変更します。旧handlerだけをPUTする更新では導入できません。稼働type/instanceの旧定義・旧設定を保全し、参照解除又は別名typeへの移行と復旧を先に準備してください。この拡張は別名Streaming typeで稼働適用し、既存6配置のランチャー解除・実Orca保存・旧版復旧を確認しました。詳細と未確認範囲はschema移行手順・検証記録を参照してください。
 
 参照中のschema変更や`installed`／`streaming`の切替は、単なるtype変更PUTでは行えません。参照解除又は別名typeへの移行、DP側の同名衝突回避、旧版への戻し方を先に検証します。DP設置型では旧パッケージ・旧設定へ戻してreloadし、基準要求を確認します。これらの二版更新・方式切替の実行状況は検証記録で区別します。
 

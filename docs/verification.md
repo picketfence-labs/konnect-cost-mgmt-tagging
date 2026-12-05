@@ -16,7 +16,21 @@
 
 追加71件は要求50件と不正設定21件です。初期65件を実装前に定義し、null規則・feature省略・128規則・256 Unicode文字・本文cwd一致/競合の6件を追加しました。元の期待値は変更していません。ルールのcross-field条件をschema callbackにせず、handlerの純粋な検査関数と配備前入口で共有します。CPへのapplyもこの検査を書込前に実行します。
 
-実clientは実HOME/資格情報・外向き通信を隔離した模擬API試験で、実Orca Bot scheduler/購読経路の新受入ではありません。この拡張のCP/DP配信、main等のランチャー解除、稼働Cost保存とschema移行・復旧は未実施です。既存の稼働版をこの拡張へ更新したとは報告しません。schemaも変更するため、参照中typeへのhandler PUTだけでは導入できません。
+実client要求の再投入は実HOME/資格情報・外向き通信を隔離した模擬API試験です。その後、この拡張を別名Streaming typeでCP/DPへ配信し、既存6配置のランチャーProject送信解除、実Orcaのmain・通常repo・Botの保存、旧版と元ランチャーへの復旧を確認しました。旧type/instanceは復旧用に保持しています。[schema移行・復旧手順](schema-migration.md)を参照してください。schemaそのものを参照中typeへ上書きせず、別名へ段階移行しています。
+
+## 別名schemaの稼働移行
+
+| 確認 | 結果と範囲 |
+|---|---|
+| 別名配信の隔離移行 | 2.3.2/strict、旧のみ・両有効・新のみ・復旧・再適用の70要求。本文・Project一致 |
+| CP/DP配信 | 共通handlerとnameだけ変更したschemaを新aliasへ登録。旧type/instanceを保持してCP内容・DP同期を確認 |
+| 実Orca | 主Vault/通常repoのClaude/Codex、既存Botの専用Codex Chat。新しい版だけのDP同期後、5sessionすべてでProject保存を照合 |
+| 入口Projectなし | Codex3processの実argv、専用Claudeのnative再開時local構築2回のbooleanで確認。秘密値・header原文は保存なし |
+| 旧経路の実復旧 | 旧有効→元ランチャー復旧→新無効の各保存・DP同期。新規固定返答Chatで明示Project引数とCost保存も復旧 |
+| 最終再適用 | 新有効→ランチャー候補→旧無効。CP/DP同期と同じ5sessionの保存を確認。旧type/instanceは無効の復旧先として保持 |
+
+今回のランチャー解除は、既存6配置だけです。その他の自動導出配置へ無条件に広げず、既存起動中sessionを停止していません。native再開は専用検証Chatだけで行いました。Botは手動の専用Chatで、定期scheduler全体の試験ではありません。受領メッセージ数をそのまま推論要求数やCost件数へ換算しません。今回、切替過渡期に完了したCodex1turnはnative session照会と10秒間のtag非限定照会でも保存未照合です。原因は未確定で、DP同期後の5sessionと最終再適用後の5sessionの全件照合とは分けて残します。検証専用processは終了を確認しましたが、GUIのウィンドウ取得エラーにより検証タブの閉鎖は未確認です。
+
 
 ## 実行結果
 
