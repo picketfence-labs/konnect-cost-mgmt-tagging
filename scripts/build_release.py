@@ -50,7 +50,7 @@ def main():
             if path.is_symlink() or (path.is_file() and relative not in expected) or (path.is_dir() and relative not in {'streaming', 'installed'}):
                 raise SystemExit('生成先に想定外の要素があります: ' + relative)
     output.mkdir(parents=True, exist_ok=True)
-    sources = [ROOT / p for p in ['README.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', rockspec]]
+    sources = [ROOT / p for p in ['README.md', 'README.ja.md', 'INSTRUCTION.md', 'INSTRUCTION.ja.md', 'POLICY.md', 'POLICY.ja.md', 'CHANGELOG.md', 'CHANGELOG.ja.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md'] + [rockspec]]
     # ignored/untrackedな要求captureやローカル設定は、拡張子が同じでも配布しない。
     tracked = subprocess.run(['git', 'ls-files', '-z', '--', 'kong', 'docs', 'tests', 'scripts', 'examples'],
                              cwd=ROOT, capture_output=True, check=True).stdout.decode().split('\0')

@@ -1,3 +1,3 @@
-# Claude Code向けの入口
+# Claude Code entry point
 
 @AGENTS.md

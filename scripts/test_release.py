@@ -55,6 +55,15 @@ class ReleaseTests(unittest.TestCase):
     def test_valid(self):
         self.verify(True)
 
+    def test_bilingual_primary_documents_are_packaged(self):
+        # 配布物の利用者が両言語の説明へ辿れることを、実archiveのbytesで確認する。
+        documents = ['README.md', 'README.ja.md', 'INSTRUCTION.md', 'INSTRUCTION.ja.md', 'POLICY.md', 'POLICY.ja.md', 'CHANGELOG.md', 'CHANGELOG.ja.md']
+        archive = self.directory / 'konnect-cost-mgmt-tagging-0.1.0.tar.gz'
+        with tarfile.open(archive) as package:
+            for document in documents:
+                member = 'konnect-cost-mgmt-tagging-0.1.0/' + document
+                self.assertEqual(package.extractfile(member).read(), (ROOT / document).read_bytes())
+
     def test_empty_checksums(self):
         (self.directory / 'SHA256SUMS').write_text('')
         self.verify()
@@ -138,7 +147,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_builder_excludes_untracked_source(self):
         root = Path(self.tmp.name) / 'sources'; root.mkdir()
-        for name in ['README.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', 'kong-plugin-cost-mgmt-tagging-0.1.0-1.rockspec',
+        for name in ['README.md', 'README.ja.md', 'INSTRUCTION.md', 'INSTRUCTION.ja.md', 'POLICY.md', 'POLICY.ja.md', 'CHANGELOG.md', 'CHANGELOG.ja.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', 'kong-plugin-cost-mgmt-tagging-0.1.0-1.rockspec',
                      'kong/plugins/cost-mgmt-tagging/handler.lua', 'kong/plugins/cost-mgmt-tagging/schema.lua']:
             path = root / name; path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, path)

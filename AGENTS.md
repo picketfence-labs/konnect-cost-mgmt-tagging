@@ -1,13 +1,12 @@
-# リポジトリの作業規則
+# Repository working rules
 
-設定や実行時の動作を変更する前に、[docs/design.md](docs/design.md)を読んでください。現在は開発実装で、正式リリース前です。[導入・実行手順](docs/installation.md)と[検証範囲](docs/verification.md)を確認してください。
+Read [POLICY.md](POLICY.md) before changing configuration or runtime behavior. Read [INSTRUCTION.md](INSTRUCTION.md) for deployment and recovery and [CHANGELOG.md](CHANGELOG.md) for the release state. This is a development implementation; do not describe it as a published release.
 
-実装前に[docs/test-cases.md](docs/test-cases.md)の入力・期待値を確認してください。`python3 -I -B tests/validate_cases.py`はケース定義の検査であり、Policyの動作試験ではありません。
-
-- 要求アダプターと、個別に有効化するタグ付け機能を分離する。
-- DP設置型とStreaming型で共通実装を維持する。
-- 公開ファイルの要求例と配備対応表には合成データを使う。
-- 製品内部コードや実環境の資格情報をこのリポジトリへ複写しない。
-- 作業用ブランチとプルリクエストを使い、mergeは保守担当者に任せる。
-- 検証コマンドは、実行可能な実装とともに追加する。設計だけの段階で試験・導入コマンドを捏造しない。
-- ドキュメントの本文・見出し・説明はすべて日本語で記載する。設定キー、コマンド、ファイル名、固有名詞は原表記を維持する。
+- Keep the client adapters separate from independently enabled tagging features.
+- Preserve one shared implementation for DP-installed and Plugin Streaming distributions.
+- Use synthetic request data and configuration examples. Never copy credentials, private request captures, or product-internal source into this repository.
+- Keep case definitions and execution evidence separate. Read [docs/test-cases.md](docs/test-cases.md) before implementation changes. `tests/validate_cases.py` validates definitions, not runtime behavior.
+- Work on a branch and submit changes through a pull request. Leave merge and release publication to the maintainer.
+- Keep English as the primary human-facing documentation and maintain corresponding Japanese editions. Match commands, defaults, constraints, and claims across languages. Source identifiers and command names remain unchanged.
+- Package both languages and check navigation whenever documentation paths change. Keep compatibility links from previous document paths.
+- Record only commands and results supported by actual tools and evidence. Do not turn historical test success into a claim of complete runtime or Cost-event coverage.

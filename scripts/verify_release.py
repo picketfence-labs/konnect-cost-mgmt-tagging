@@ -50,6 +50,9 @@ def main():
         for member in tar.getmembers():
             if not member.name.startswith(prefix) or '..' in Path(member.name).parts or not member.isfile():
                 raise SystemExit('不正なarchive要素です')
+        for document in ['README.md', 'README.ja.md', 'INSTRUCTION.md', 'INSTRUCTION.ja.md', 'POLICY.md', 'POLICY.ja.md', 'CHANGELOG.md', 'CHANGELOG.ja.md']:
+            if prefix + document not in names:
+                raise SystemExit('必須ドキュメントがありません: ' + document)
         for filename in ['handler.lua', 'schema.lua']:
             raw = tar.extractfile(prefix + 'kong/plugins/cost-mgmt-tagging/' + filename).read()
             if raw != (directory / 'streaming' / filename).read_bytes(): raise SystemExit('両形式のソース不一致')
