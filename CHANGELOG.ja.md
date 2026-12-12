@@ -8,6 +8,7 @@
 
 ### 追加
 
+- Luaを直接参照するPlugin Streaming型・DP設置型の宣言manifest、カスタムDP用Dockerfile、限定したbuild contextを追加。
 - Claude Code/Codexの既知の文脈から、標準Orca Worktreeを含む`ai-cost-project`を導出。
 - feature別のrepository・bot・固定Project規則と最長root一致。
 - 共通handler/schemaからのDP設置型・Plugin Streaming型の生成、manifest/checksum/MITの同梱。
@@ -15,6 +16,12 @@
 
 ### 変更
 
+- Projectを導出・設定し、利用量と費用を作業単位へ集約する目的を中心に文書を再構成。native Attribution、client移行、任意の拡張は役割分担と補足として整理。
+- 参照環境のCodex移行完了を記録。独自Costタグ生成を除去し、固定値を標準設定へ移して、認証選択と公開CA設定だけを残した。4推論の保存照合と未試験範囲を、Policy自体の試験と分けて説明。
+- 最小構成でランチャー独自のCostタグを不要とし、native帰属を維持、OAuth経路の動的adapterは認証だけへ絞る目標を明記。
+- Project集計の選択肢をOrca/repository/Bot/固定別名の設定例で説明し、タグの担当・任意項目を省く理由・機能別の試験範囲を追加。
+- 特定のランチャー構成を前提にせず、Cost Managementのタグ設定ニーズとOrcaでの検証範囲を説明。
+- mainのsourceと標準kongctl plan/applyを使い、Plugin Streamingを中心とする配備手順へ変更。
 - 人向け文書を、英語正本のREADME・INSTRUCTION・POLICY・CHANGELOGと、対応する日本語版へ刷新。
 - source配布物へ日英の主文書を含め、旧文書pathからの案内を維持。
 - schema既定値、生成するOrca専用既定Policy、個別レビューするinstance payloadの違いを説明。

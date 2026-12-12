@@ -2,24 +2,30 @@
 
 [English](INSTRUCTION.md) | [日本語](INSTRUCTION.ja.md) · [Overview](README.md) · [Processing and tests](POLICY.md)
 
-Use this guide to build the policy, deploy one distribution method, verify the result, and restore the previous configuration. The current target is **Kong AI Gateway 2.3.2**. Compatibility with Kong Gateway 3.x or other versions has not been established.
+Deploy this policy to **assign Project names from supported client working context**. Choose the grouping rules, deploy them with **Plugin Streaming and declarative `kongctl` configuration**, and verify the saved `project` tag. The YAML declares both the Custom Policy definition and its global instance; `!file` reads the shared Lua source directly. You do not need a repository-specific deployment script or a generated package for this method.
+
+This guide uses the source on `main`. Plugin Streaming is the primary procedure. [DP-installed deployment](#deploy-with-a-custom-dp-image) is an alternative for environments that require plugin code in a custom image.
 
 ## Before you begin
 
-Konnect stores the policy definition and configuration in the control plane (CP). Data planes (DPs) run that configuration and process client requests. Deployment is complete only after the intended configuration reaches every target DP and request checks pass.
+You need:
 
-You need Git, Python 3.10 or later, and access to the target Gateway configuration. Konnect operations use an installed `kongctl` and an existing login or approved authentication environment. The helper maps `KONNECT_PAT`, when present, to `KONGCTL_DEFAULT_KONNECT_PAT` internally. `--credential-env` selects another variable and `--region` selects another region; the helper defaults to `us`. Keep token values out of command arguments and configuration examples.
+- Git and [kongctl 1.31.0](https://github.com/Kong/kongctl/releases/tag/v1.31.0), the version used to validate these declarative examples. Earlier versions, including 1.13.0, do not have the required Custom Policy resource support. Verify support before using a different version.
+- An existing Konnect AI Gateway and its UUID, with permission to manage its Custom Policy definitions and policy instances.
+- Target data planes (DPs) running **Kong AI Gateway 2.3.2**, with access and licensing requirements already satisfied.
+- An existing Cost Management setup. The Gateway captures `ai-cost-*` headers as usage-event tags; configure the Attribution integration separately if you also need its native-client attribution sources.
+- Docker if you choose to build the alternative custom image.
 
-Preflight and runtime tests require Docker and an already available `kong/kong-ai-gateway:2.3.2` image. The scripts use `--pull never` and isolated containers use `--network none`. Obtain the image and satisfy its access and licensing requirements before testing. The scripts do not install Docker or fetch the image for you.
+Konnect's control plane (CP) stores definitions and configuration. DPs receive that configuration and process requests. A saved CP definition alone does not prove that every DP has loaded it.
 
-`GATEWAY_ID`, `POLICY_ID`, `TREE_PATH`, and `PACKAGE_TEST_IMAGE` below are placeholders. Replace them with values for your environment. Record the existing policies, source hashes, enabled states, configuration version, and DP synchronization state before changing the Gateway.
+The examples reference an **existing** Gateway with `_external.id`; they do not declare a new Gateway or its Models, Providers, or credentials. Use a unique namespace for this policy's resources. The supplied namespace is `cost-mgmt-tagging`.
 
-## 1. Obtain the development source
+For the declarative resource contract, see [kongctl Custom Policies](https://github.com/Kong/kongctl/blob/v1.31.0/docs/ai-gateway-custom-policy-ownership.md). These resources are beta in kongctl and require a backend with Custom Policy API support.
 
-There is no published Release yet. For the current review candidate, clone the implementation branch:
+## 1. Get the source and authenticate
 
 ```sh
-git clone --branch feat/request-tagging --single-branch https://github.com/picketfence-labs/konnect-cost-mgmt-tagging.git
+git clone --branch main https://github.com/picketfence-labs/konnect-cost-mgmt-tagging.git
 ```
 
 ```sh
@@ -30,186 +36,156 @@ cd konnect-cost-mgmt-tagging
 git rev-parse HEAD
 ```
 
-Record that commit with your validation evidence. A future release should be obtained by its published tag and checksums; `0.1.0` is currently a candidate version, not an available download promise. Run the remaining commands from the repository root.
-
-## 2. Build and inspect the artifacts
+Keep the commit with your deployment evidence so you can restore the same Lua and configuration. All following commands run from the repository root.
 
 ```sh
-python3 -I -B tests/validate_cases.py
+kongctl version
 ```
 
-This checks case definitions and their documentation. It does not run the policy.
+Use your existing authenticated profile, or sign in through the standard CLI flow:
 
 ```sh
-python3 -I -B scripts/build_release.py
+kongctl login --profile PROFILE_NAME
 ```
 
-```sh
-python3 -I -B scripts/verify_release.py dist/v0.1.0
-```
+Replace `PROFILE_NAME` and `REGION` in the following commands with your profile and Konnect region. Authentication stays in kongctl's normal configuration; do not put credentials in the YAML.
 
-The output contains a source archive, a LuaRocks source package, the Streaming and installed registration files, the shared Lua source, licenses, a manifest, and `SHA256SUMS`. English and Japanese documentation are included in the source archive. The manifest records the source commit and whether the working tree was dirty.
-
-For a formal distribution, validate a clean source commit:
+## 2. Prepare the Streaming manifest
 
 ```sh
-python3 -I -B scripts/verify_release.py dist/v0.1.0 --require-clean
-```
-
-The build preserves unrelated files: it stops if the output contains unexpected files or symlinks. Preserve anything you need and select a clean output state before rebuilding. Checksums establish artifact consistency; verify the source commit and distribution origin separately.
-
-## 3. Choose a deployment method
-
-| Method | Code delivery | DP preparation | Konnect registration |
-|---|---|---|---|
-| Plugin Streaming | Konnect delivers the handler to DPs. | Enable Plugin Streaming. | Register schema and handler as `streaming`. |
-| DP-installed | You install the package on every DP. | Install Lua modules and enable the plugin. | Register the schema as `installed`. |
-
-Both use the same handler, schema, and configuration contract. Choose one method for the plugin name on a DP. Loading both installed and streamed code with the same name conflicts. Method changes need a migration plan; changing a registration's `type` is not a supported shortcut.
-
-### Plugin Streaming
-
-1. Enable `KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on` on the target DPs and retain the `strict` sandbox setting. If Streaming is already enabled, the policy does not itself require an image replacement. Do not add the streamed name to `KONG_PLUGINS` as a second installed copy.
-2. Validate the generated registration and policy before writing to the CP:
-
-```sh
-python3 -I -B scripts/validate_policy.py
-```
-
-3. Inspect the target by its Gateway UUID:
-
-```sh
-python3 -I -B scripts/konnect_policy.py plan --gateway-id GATEWAY_ID
-```
-
-4. After reviewing the target and rollback source, apply the generated default:
-
-```sh
-python3 -I -B scripts/konnect_policy.py apply --gateway-id GATEWAY_ID
-```
-
-5. Read the CP state:
-
-```sh
-python3 -I -B scripts/konnect_policy.py status --gateway-id GATEWAY_ID
-```
-
-The helper manages only the generated `cost-mgmt-tagging` Streaming definition and its default global policy. It refuses a different existing definition, scope, configuration, or condition. It stops when a list has another page instead of guessing from a partial list. It does not update an arbitrary alias or deploy `examples/layout-policy.json` automatically.
-
-`apply` creates missing resources and verifies matching existing resources. It does not re-enable an existing disabled instance; use `enable` when that is intended.
-
-The generated policy selects `client: all` and enables `orca_project`. Repository and bot features remain disabled unless you deploy a reviewed custom configuration. A `cp_readback` result confirms CP content only; complete the DP and request checks below.
-
-### DP-installed
-
-1. Make the generated source package available on each target DP. Direct installation of `.src.rock` requires `unzip`, which is absent from the standard image used in the recorded tests. Prepare the required tools in your own image process.
-
-```sh
-luarocks install --deps-mode none --tree TREE_PATH dist/v0.1.0/kong-plugin-cost-mgmt-tagging-0.1.0-1.src.rock
-```
-
-Alternatively, extract the source archive and run the following command from its top-level directory. Return to the repository root for the remaining steps:
-
-```sh
-luarocks make --deps-mode none --tree TREE_PATH kong-plugin-cost-mgmt-tagging-0.1.0-1.rockspec
-```
-
-2. Preserve existing `KONG_PLUGINS` entries and add `cost-mgmt-tagging`. For a custom tree, include `TREE_PATH/share/lua/5.1/?.lua;;` in `KONG_LUA_PACKAGE_PATH`. Reload using your DP's deployment procedure and confirm that the module loads on every target DP.
-3. Validate the installed definition and instance:
-
-```sh
-python3 -I -B scripts/validate_policy.py --definition dist/v0.1.0/installed/custom-policy.json --policy dist/v0.1.0/installed/policy.json
-```
-
-4. List existing CP definitions and instances, and inspect entries named `cost-mgmt-tagging` before creating anything. Set `GATEWAY_ID` to the target UUID in your shell.
-
-```sh
-kongctl --log-file /dev/null --no-telemetry api get "/v1/ai-gateways/$GATEWAY_ID/custom-policies"
+mkdir -p local-config
 ```
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api get "/v1/ai-gateways/$GATEWAY_ID/policies"
+cp deploy/streaming.yaml local-config/policy.yaml
 ```
 
-Follow any pagination before concluding that a name is absent. If both are absent, register `dist/v0.1.0/installed/custom-policy.json` as the Custom Policy and `dist/v0.1.0/installed/policy.json` as its global instance. For example, with `GATEWAY_ID` set in your shell:
+Edit the copy before planning:
+
+- Set `_external.id` to your existing Gateway UUID.
+- Replace `/home/example/repos` with the repository root your clients send. With `mode: repository`, its first child becomes the Project, such as `atlas-main` for `/home/example/repos/atlas/src`.
+- Select the features you need. The example enables repository rules and leaves Orca Worktree and bot handling disabled. Enable `orca_project` only when you want the standard Orca Worktree layout, and add bot rules if needed.
+- Keep `global: true`, and ensure that the definition's `name`, schema name, and instance `type` agree.
+
+The file is ignored by Git, so local paths stay outside the public source. Its `!file` references read `../kong/plugins/cost-mgmt-tagging/handler.lua` and `schema.lua`. Keep the manifest one directory below the repository root, as in this example, or adjust those relative paths. `--base-dir` below allows those files within the repository boundary.
+
+See [POLICY](POLICY.md#configuration) for the full configuration and precedence rules. Review its cross-field rule constraints as well: a successful kongctl plan does not execute the Lua resolver or prove that a client path will match. The declarative example's repository-only configuration differs from the optional package builder's Orca-only JSON instance; do not apply both to the same deployment.
+
+## 3. Enable Plugin Streaming on the DPs
+
+Add these settings to the target DPs through your existing runtime configuration:
+
+```yaml
+environment:
+  KONG_CUSTOM_PLUGIN_STREAMING_ENABLED: "on"
+  KONG_UNTRUSTED_LUA: strict
+```
+
+This is an environment fragment, not a complete Compose deployment. Retain your CP connection, certificates, license, ports, volumes, and other runtime settings. Restart or roll out the DPs if you changed their environment. If Streaming is already enabled, no custom image is needed for this policy. Do not also load an installed `cost-mgmt-tagging` module on the same DP.
+
+## 4. Review and apply the declarative plan
+
+Generate a create/update plan:
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api post "/v1/ai-gateways/$GATEWAY_ID/custom-policies" --body-file dist/v0.1.0/installed/custom-policy.json
+kongctl --profile PROFILE_NAME --log-file /dev/null --no-telemetry plan --region REGION --mode apply --require-namespace cost-mgmt-tagging --base-dir "$(pwd)" -f local-config/policy.yaml --output-file local-config/plan.json
 ```
+
+Review the saved plan before applying it. For a fresh installation, expect the policy definition and its global instance to be created. The existing Gateway and unrelated resources must not be created, updated, or deleted. For an update, check the complete schema, handler, configuration, and enabled state. `apply` creates and updates; it does not prune omitted resources.
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api post "/v1/ai-gateways/$GATEWAY_ID/policies" --body-file dist/v0.1.0/installed/policy.json
+kongctl --profile PROFILE_NAME --log-file /dev/null --no-telemetry apply --region REGION --plan local-config/plan.json -o text
 ```
 
-The installed registration contains the schema, not the handler. Do not use the Streaming-only `konnect_policy.py apply` helper for this method. If the names already exist, compare their definitions and plan an update rather than repeating creation requests.
+kongctl orders the definition before the instance that uses it. Treat an ambiguous write result as unresolved and inspect the current state before generating another plan.
 
-## 4. Deploy custom project rules
+**Existing definitions need an ownership check.** A matching name does not adopt a resource. If an existing definition or instance is unowned or belongs to another namespace, stop and review its owner, full definition, labels, references, and rollback requirements. Do not overwrite reserved ownership metadata to force the example through. Custom Policy adoption is a separate operation; this fresh-install procedure does not perform it.
 
-[examples/layout-policy.json](examples/layout-policy.json) demonstrates repository, bot, and fixed-name rules. Its roots are synthetic. Replace the roots and names with a reviewed configuration for your environment and store that local payload outside version control, for example under ignored `local-config/`.
+## 5. Verify the deployment
 
-Keep `dist/` as the verified distribution. Editing its JSON invalidates the manifest and checksums. Validate a separate instance payload against the chosen registration instead:
+Check that the same declarative input has no remaining intended drift:
 
 ```sh
-python3 -I -B scripts/validate_policy.py --definition dist/v0.1.0/streaming/custom-policy.json --policy local-config/policy.json
+kongctl --profile PROFILE_NAME --log-file /dev/null --no-telemetry diff --region REGION --mode apply --require-namespace cost-mgmt-tagging --base-dir "$(pwd)" -f local-config/policy.yaml -o text
 ```
 
-Inspect the target type and instances, then create the reviewed instance through the policies API or update its verified ID with a reviewed full payload. Preserve its `name`, `display_name`, `type`, `global`, `condition`, and `labels` as appropriate. For an existing instance, set `POLICY_ID` to the ID you have just verified and submit the reviewed full payload:
+Then confirm every target DP is `STATE_IN_SYNC` at the intended CP configuration version. Use your existing DP status view or the nodes API; follow all pages when listing nodes. CP convergence and DP synchronization are separate checks.
 
-```sh
-kongctl --log-file /dev/null --no-telemetry api put "/v1/ai-gateways/$GATEWAY_ID/policies/$POLICY_ID" --body-file local-config/policy.json
-```
+For the [minimum client contract](POLICY.md#minimal-client-contract), remove legacy Project lookup and launcher-generated cost headers after verifying DP synchronization. Keep native client metadata and authentication, and put static connection/model/TLS settings in the normal client configuration. Start new client processes so old injected headers are not retained. Excluded workflow/Role/Issue dimensions do not need replacement generators.
 
-The default helper does not apply this custom payload. Read [the resolution order](POLICY.md#resolution-order) before adding overlapping roots.
+Send controlled requests from a supported client for three conditions: a recognized working path, an explicit project value, and insufficient context. Expect a derived project, the unchanged explicit value, and no derived project, respectively. Confirm that no client-supplied project masks the first case. Check normal responses and streaming completion separately from the saved usage event.
 
-## 5. Verify the deployed result
+Match each event using request/session/time evidence, then compare Project, model, authentication subject, and usage. A missing event remains unresolved; it is not zero usage or proof of successful persistence.
 
-First compare CP registration source and instance configuration with your reviewed files. Then retrieve the DP list:
+### Verify a client after removing launcher tags
 
-```sh
-kongctl --log-file /dev/null --no-telemetry api get "/v1/ai-gateways/$GATEWAY_ID/nodes"
-```
+Check the client migration separately from policy deployment. Keep native metadata, existing OAuth or key authentication, and TLS trust while removing legacy tag generation. Move fixed connection and model values to native client settings; keep only the authentication adapter and runtime setup that the installed client actually requires. Confirm that your app-server accepts a profile before making profile selection part of its launch command.
 
-Follow every `meta.page.next` cursor with `page[after]`, including a terminal empty page when the API returns one. Confirm each target DP is `STATE_IN_SYNC` at the intended CP configuration version.
-
-Use a small controlled request to verify a known Project, an explicitly supplied Project, and a request with insufficient context. Confirm the response, body integrity, and any streaming completion separately from the Cost event. Match the event with request/session/time evidence, then compare project, model, authentication subject, and token fields. A missing event is unresolved evidence, not zero usage or a successful match.
-
-Changes to launcher headers affect newly started or resumed processes that read those settings. Existing processes retain their start-time configuration. Confirm the absence of an explicit project input before crediting the policy with deriving that value.
+Start a new client process and verify a normal streaming response, a read-only tool round trip, and the effective default model. Match the saved events to the expected Project, session, client, and authentication subject. Back up the original client files and restore only matching changed files if rollback is needed. The [reference migration result](POLICY.md#reference-client-migration-2026-12-08) records this procedure's observed coverage; it is not a universal launcher installer.
 
 ## Update, disable, and roll back
 
-For the default Streaming instance, these commands change its enabled state while preserving its current configuration and condition:
+Use the same YAML as the configuration source. Edit its features or rules, or change the referenced Lua through a reviewed source revision, then repeat plan, review, apply, and verification. Do not switch to an imperative helper for routine updates.
 
-```sh
-python3 -I -B scripts/konnect_policy.py disable --gateway-id GATEWAY_ID
-```
+To disable the instance, set `policies[].enabled: false` in your manifest and apply a reviewed plan. To restore behavior, return it to `true` and plan/apply again. This retains the definition and makes the desired state visible in the YAML.
 
-```sh
-python3 -I -B scripts/konnect_policy.py enable --gateway-id GATEWAY_ID
-```
-
-Keep the old registration, handler, configuration, and hashes before an update. The `apply` helper refuses a changed definition; use a reviewed full update payload for a handler update with an unchanged schema. After any write, verify CP content, DP synchronization, and baseline requests. Do not automatically repeat an ambiguous write.
+For rollback, restore the previous reviewed manifest and matching Lua source, then generate a fresh apply plan. Retain the existing Gateway UUID and namespace. If clients previously supplied a project value that the old policy needs, restore that input before disabling the new resolver. Verify DP synchronization, requests, and events after rollback.
 
 ### Migrate a schema through a separate type
 
-A schema in use needs a planned transition. Prepare a new registration with a distinct name, such as `cost-mgmt-tagging-layouts`. Change both the registration name and the schema's embedded name, then prepare an instance with matching name/type and the reviewed rules. Validate both files with `validate_policy.py --definition ... --policy ...`; the default helper does not manage this alias.
+Definition names and installed/streaming types are immutable. When a replacement is needed, declare a new definition with a distinct name and matching schema name, and point the instance to the new type. Keep its Lua source in a separate file referenced by `!file`. Review the replacement and its references before applying.
 
-1. Create the new type and instance while keeping the old instance available. If both are temporarily enabled, ensure overlapping paths produce the same Project; do not depend on order between policies with equal priority.
-2. Verify CP content and every target DP's synchronization.
-3. Stop explicit project input only for the launcher locations you have validated. Preserve all other settings and the original files for rollback.
-4. Disable the old instance, wait for synchronization, and verify new client requests and saved events.
+If old and new instances overlap temporarily, make their results agree and do not depend on order between equal priorities. Stop referencing the old definition before considering its deletion. Routine deployment uses apply mode; removing YAML entries alone does not delete resources. Do not use an organization-wide sync to clean up this policy.
 
-To restore the old path, enable the old instance and wait for synchronization, restore the old launcher input for locations the old policy cannot resolve, then disable the new instance and verify again. Do not disable the new resolver first while clients no longer supply the old input. Keep the old type until its references and rollback requirements are resolved.
+## Deploy with a custom DP image
 
-For a DP-installed rollback, restore the previous package and configuration on every DP and reload through your normal procedure. Remove temporary Models, Providers, or mock services in reverse dependency order after tests; retaining the production policy and removing test resources are separate decisions.
+Choose this alternative when you need **DP-installed** code. It uses the same Lua modules, but distributes them in your own image instead of streaming the handler. Both methods still register their definitions and instances declaratively.
 
-## Diagnose common problems
+[`docker/Dockerfile`](docker/Dockerfile) copies only the handler, schema, and MIT license into the base image. The root `.dockerignore` limits the build context to these inputs and the recipe, excluding credentials, local configuration, and test evidence:
 
-| Observation | Check |
+```dockerfile
+ARG BASE_IMAGE=kong/kong-ai-gateway:2.3.2
+FROM ${BASE_IMAGE}
+USER root
+COPY kong/plugins/cost-mgmt-tagging/handler.lua kong/plugins/cost-mgmt-tagging/schema.lua /usr/local/share/lua/5.1/kong/plugins/cost-mgmt-tagging/
+COPY LICENSE /usr/local/share/licenses/cost-mgmt-tagging/LICENSE
+ENV KONG_PLUGINS=bundled,cost-mgmt-tagging
+USER kong
+```
+
+Build from the repository root with the required base image available:
+
+```sh
+docker build --pull=false -f docker/Dockerfile -t cost-mgmt-tagging-dp:0.1.0 .
+```
+
+Check module loading without a Gateway connection or provider traffic:
+
+```sh
+docker run --rm --pull never --network none --entrypoint /usr/local/openresty/bin/resty cost-mgmt-tagging-dp:0.1.0 -e 'local h=require("kong.plugins.cost-mgmt-tagging.handler"); assert(h.VERSION=="0.1.0" and type(h.rewrite)=="function"); print("policy module loaded")'
+```
+
+Roll out that image to every target DP using your existing deployment definition. Preserve connection settings and secrets outside the image. The Dockerfile sets `KONG_PLUGINS=bundled,cost-mgmt-tagging`; if you already use additional installed plugins, supply the full list including those names. The original base image entrypoint and startup command are inherited.
+
+Prepare the installed manifest:
+
+```sh
+cp deploy/installed.yaml local-config/policy.yaml
+```
+
+Set its Gateway UUID and project rules as in the Streaming procedure. Its definition has `type: installed` and a schema; it has no handler field because the image provides the code. After the image rollout, repeat the same declarative plan/apply/diff and DP/request verification steps.
+
+The two manifests are alternatives. Do not apply both with the same definition name, and do not change an existing definition's type from `streaming` to `installed`. For a method change, plan a distinct definition name and a controlled DP rollout. An installed replacement also needs Lua modules under that replacement plugin name; the supplied Dockerfile installs only the original name. For rollback, restore both the prior image and its matching declarative configuration.
+
+## Troubleshoot by the failing step
+
+| Observation | What to check |
 |---|---|
-| A feature produces no project. | Check the feature flag, recognized client input, path rules, and [documented limits](POLICY.md#limits-and-trust). |
-| A supplied project remains unchanged. | This is the fixed existing-project precedence, including empty or duplicate values. |
-| CP content matches but requests use old behavior. | Check every DP's version/synchronization and whether the client process still holds old headers. |
-| The helper refuses an existing policy. | Compare definition, scope, configuration, and condition. Use the update/migration procedure instead of an overwrite. |
-| Deployment succeeds but no Cost event can be matched. | Treat response, tagging, and event persistence as separate checks. Preserve identifiers and the search range. |
+| The CLI rejects `custom_policies`. | Check the kongctl version and `kongctl explain ai_gateways.custom_policies`. The required support is absent from older binaries. |
+| `!file` cannot be read. | Check paths relative to the manifest and the repository boundary passed through `--base-dir`. |
+| Planning reports an ownership conflict. | Compare namespace and existing ownership. Matching names alone do not permit adoption. |
+| CP configuration matches but behavior is old. | Check every DP's configuration version, synchronization, and installed image when applicable. |
+| No project is derived. | Check the enabled features, recognized client context, and path rules in [POLICY](POLICY.md#limits-and-trust). |
+| The response succeeds but the event cannot be matched. | Preserve identifiers and the search range, and treat event persistence as a separate unresolved check. |
 
-See [POLICY](POLICY.md#run-the-tests) for isolated tests that do not deploy to Konnect.
+Offline behavior and packaging tests are described in [POLICY](POLICY.md#run-the-tests). They supplement the deployed-request checks rather than replace them.

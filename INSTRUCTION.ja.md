@@ -2,24 +2,30 @@
 
 [English](INSTRUCTION.md) | [日本語](INSTRUCTION.ja.md) · [概要](README.ja.md) · [処理とテスト](POLICY.ja.md)
 
-この手順では、配布物を生成し、一つの方式で配備して結果を確認し、必要に応じて旧構成へ戻します。対象は**Kong AI Gateway 2.3.2**です。Kong Gateway 3.xやほかの版の互換性は確認していません。
+対応するclientの作業情報から**Project名を設定するポリシー**を配備します。集計規則を選び、**Plugin Streamingと`kongctl`の宣言的設定**で反映して、保存された`project`タグを確認します。YAMLにCustom Policyの定義とglobal instanceを記述し、`!file`で共通Luaを直接読み込みます。この方式には、リポジトリ専用の配備scriptや生成packageは必要ありません。
+
+本手順は`main`のsourceを使います。Plugin Streamingを主手順とし、コードをカスタムイメージに含める必要がある環境には、[DP設置型](#カスタムdpイメージで配備する)の代替手順を用意します。
 
 ## 開始前に用意するもの
 
-Konnectはコントロールプレーン（CP）にポリシーの定義と設定を保存し、データプレーン（DP）がその設定を使って要求を処理します。全対象DPへ意図した設定が届き、要求試験が通るまでを配備の確認範囲とします。
+次のものが必要です。
 
-Git、Python 3.10以降、対象Gatewayの設定権限が必要です。Konnectの操作には設置済み`kongctl`と既存ログイン又は承認済み認証環境を使います。helperは`KONNECT_PAT`が存在する場合に、内部で`KONGCTL_DEFAULT_KONNECT_PAT`へ渡します。別の変数は`--credential-env`、別regionは`--region`で指定し、既定regionは`us`です。token値をコマンド引数や設定例へ入れません。
+- Gitと[kongctl 1.31.0](https://github.com/Kong/kongctl/releases/tag/v1.31.0)。宣言例を確認した版です。1.13.0を含む旧版には必要なCustom Policy資源の対応がないため、別版を使う場合は対応を確認してください。
+- 既存のKonnect AI GatewayとそのUUID、およびCustom Policyの定義・instanceを管理する権限。
+- **Kong AI Gateway 2.3.2**のデータプレーン（DP）。利用権限とライセンス条件は満たしておきます。
+- 設定済みのCost Management。Gatewayは`ai-cost-*`headerを利用イベントのタグとして取り込みます。native clientからの帰属情報も使う場合は、Attribution連携を別途設定します。
+- 代替のカスタムイメージを構築する場合はDocker。
 
-配備前検査とruntime試験にはDockerと取得済みの`kong/kong-ai-gateway:2.3.2`imageが必要です。scriptは`--pull never`を使い、隔離コンテナは`--network none`で動きます。imageの取得権限・ライセンス条件は利用環境で満たしてください。scriptがDockerやimageを自動導入することはありません。
+Konnectのコントロールプレーン（CP）へ定義と設定を保存し、DPが配信された設定で要求を処理します。CPへの保存だけでは、全DPでの読込確認にはなりません。
 
-以下の`GATEWAY_ID`、`POLICY_ID`、`TREE_PATH`、`PACKAGE_TEST_IMAGE`は置換する値です。実環境の値へ変えてください。変更前に既存Policy、source hash、有効状態、CP config version、DP同期状態を保全します。
+例は`_external.id`で**既存Gateway**を参照し、新しいGateway、Model、Provider、資格情報は宣言しません。このポリシーの資源に固有のnamespaceを使います。例のnamespaceは`cost-mgmt-tagging`です。
 
-## 1. 開発版を取得する
+宣言資源の仕様は[kongctl Custom Policies](https://github.com/Kong/kongctl/blob/v1.31.0/docs/ai-gateway-custom-policy-ownership.md)を参照してください。この資源はkongctlではbetaであり、backendにもCustom Policy APIの対応が必要です。
 
-正式Releaseはまだありません。現在のレビュー候補は実装ブランチから取得します。
+## 1. Sourceの取得と認証
 
 ```sh
-git clone --branch feat/request-tagging --single-branch https://github.com/picketfence-labs/konnect-cost-mgmt-tagging.git
+git clone --branch main https://github.com/picketfence-labs/konnect-cost-mgmt-tagging.git
 ```
 
 ```sh
@@ -30,186 +36,156 @@ cd konnect-cost-mgmt-tagging
 git rev-parse HEAD
 ```
 
-取得commitを検証記録と一緒に残します。正式発行後は公開tagとchecksumを指定して取得します。現時点の`0.1.0`は候補版で、ダウンロードできるReleaseがあるという意味ではありません。以降のコマンドはリポジトリrootで実行します。
-
-## 2. 配布物を生成して確認する
+同じLuaと設定へ戻せるよう、commitを配備記録に残します。以降のコマンドはリポジトリrootで実行します。
 
 ```sh
-python3 -I -B tests/validate_cases.py
+kongctl version
 ```
 
-これはケース定義と文書の整合確認で、Policyの動作試験ではありません。
+既存の認証済みprofileを使うか、CLIの標準フローでログインします。
 
 ```sh
-python3 -I -B scripts/build_release.py
+kongctl login --profile PROFILE_NAME
 ```
 
-```sh
-python3 -I -B scripts/verify_release.py dist/v0.1.0
-```
+以降の`PROFILE_NAME`と`REGION`は、自分のprofile名とKonnectのregionに置き換えます。認証はkongctlの通常の設定で扱い、資格情報をYAMLへ書きません。
 
-source archive、LuaRocks source package、両方式の登録JSON、共通Lua、LICENSE、manifest、`SHA256SUMS`を生成します。source archiveには英語・日本語の文書も入ります。manifestにはsource commitと作業差分の有無を記録します。
-
-正式配布にはcleanなsource commitを使います。
+## 2. Streamingの宣言ファイルを準備する
 
 ```sh
-python3 -I -B scripts/verify_release.py dist/v0.1.0 --require-clean
-```
-
-生成先に想定外のファイルやsymlinkがあると、ビルドはそれを削除せず停止します。必要なものを保全し、生成先を整理してから再実行してください。checksumは成果物の整合検査です。source commitと配布元の確認は別に行います。
-
-## 3. 配備方式を選ぶ
-
-| 方式 | コード配布 | DPでの準備 | Konnectへの登録 |
-|---|---|---|---|
-| Plugin Streaming | KonnectからDPへhandlerを配布する。 | Plugin Streamingを有効にする。 | schemaとhandlerを`streaming`として登録する。 |
-| DP設置型 | 各DPへpackageを設置する。 | Lua moduleを設置してPluginを有効にする。 | schemaを`installed`として登録する。 |
-
-どちらも共通のhandler、schema、設定仕様を使います。同じDPの同じPlugin名には一方を選びます。設置型とStreaming型の同名コードを重ねると衝突するため、方式切替には移行計画が必要です。登録の`type`だけを書き換える方法は使いません。
-
-### Plugin Streaming
-
-1. DPで`KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`を設定し、`strict`のsandboxを維持します。既にStreamingが有効なら、このPolicyだけのためにimageを交換する必要はありません。Streamingの名前を、別の設置済みコードとして`KONG_PLUGINS`へ追加しません。
-2. CPへ書き込む前に生成済みの定義とPolicyを検査します。
-
-```sh
-python3 -I -B scripts/validate_policy.py
-```
-
-3. 対象GatewayのUUIDを指定して状態を確認します。
-
-```sh
-python3 -I -B scripts/konnect_policy.py plan --gateway-id GATEWAY_ID
-```
-
-4. 対象と復旧元を確認してから、生成済みの既定Policyを適用します。
-
-```sh
-python3 -I -B scripts/konnect_policy.py apply --gateway-id GATEWAY_ID
-```
-
-5. CP保存値を確認します。
-
-```sh
-python3 -I -B scripts/konnect_policy.py status --gateway-id GATEWAY_ID
-```
-
-helperが扱うのは、生成した`cost-mgmt-tagging`のStreaming定義と既定global Policyだけです。既存の定義、scope、config、conditionが異なると上書きせず停止し、一覧に次pageがある場合も部分取得から判断しません。任意aliasや`examples/layout-policy.json`を自動適用するものではありません。
-
-`apply`は不足する資源を作成し、一致する既存資源を確認します。既存の無効なinstanceを再度有効にする操作ではありません。有効化する場合は`enable`を使います。
-
-生成するPolicyは`client: all`、`orca_project`有効です。repo・Bot機能を使う場合は、別途レビューした設定を配備します。`cp_readback`はCP一致までの確認で、後述のDP・実要求確認が必要です。
-
-### DP設置型
-
-1. 生成packageを各DPから参照できる場所へ置きます。`.src.rock`の直接導入には`unzip`が必要で、記録した試験の標準imageには含まれていません。必要なツールは利用環境のimage管理で用意します。
-
-```sh
-luarocks install --deps-mode none --tree TREE_PATH dist/v0.1.0/kong-plugin-cost-mgmt-tagging-0.1.0-1.src.rock
-```
-
-source archiveを展開し、その最上位ディレクトリで次のコマンドを実行する方法もあります。以降の手順ではリポジトリrootへ戻ってください。
-
-```sh
-luarocks make --deps-mode none --tree TREE_PATH kong-plugin-cost-mgmt-tagging-0.1.0-1.rockspec
-```
-
-2. 既存の`KONG_PLUGINS`を維持して`cost-mgmt-tagging`を追加します。独自treeでは`KONG_LUA_PACKAGE_PATH`に`TREE_PATH/share/lua/5.1/?.lua;;`を含めます。環境の手順でreloadし、全対象DPでmoduleが読めることを確認します。
-3. 設置型の定義とinstanceを検査します。
-
-```sh
-python3 -I -B scripts/validate_policy.py --definition dist/v0.1.0/installed/custom-policy.json --policy dist/v0.1.0/installed/policy.json
-```
-
-4. CPの定義とinstanceを一覧し、`cost-mgmt-tagging`の有無と内容を作成前に確認します。shellの`GATEWAY_ID`へ対象UUIDを設定します。
-
-```sh
-kongctl --log-file /dev/null --no-telemetry api get "/v1/ai-gateways/$GATEWAY_ID/custom-policies"
+mkdir -p local-config
 ```
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api get "/v1/ai-gateways/$GATEWAY_ID/policies"
+cp deploy/streaming.yaml local-config/policy.yaml
 ```
 
-paginationがあれば全pageを確認してから不存在を判断します。両方とも存在しなければ、`dist/v0.1.0/installed/custom-policy.json`と`dist/v0.1.0/installed/policy.json`をそれぞれ登録します。shellの`GATEWAY_ID`へ対象UUIDを設定した場合の例です。
+planの前に、コピーしたファイルを編集します。
+
+- `_external.id`を既存GatewayのUUIDへ変更します。
+- `/home/example/repos`をクライアントが送るrepository rootへ変更します。`mode: repository`では、その直下の子名がProjectになります。例えば`/home/example/repos/atlas/src`なら`atlas-main`です。
+- 必要な機能を選びます。例ではrepository規則を有効にし、Orca WorktreeとBotの機能は無効にしています。標準Orca Worktree配置を扱う場合は`orca_project`を有効にし、Botを扱う場合は規則も追加します。
+- `global: true`を維持し、定義の`name`、schema名、instanceの`type`を揃えます。
+
+このファイルはGit管理外なので、実環境のパスを公開sourceへ含めずに設定できます。`!file`は`../kong/plugins/cost-mgmt-tagging/handler.lua`と`schema.lua`を読みます。例と同じくmanifestをroot直下のディレクトリに置くか、配置に合わせて相対パスを直してください。後述の`--base-dir`は、repository内のこれらのファイルを参照可能にします。
+
+設定全体と優先順は[POLICY](POLICY.ja.md#設定)を参照し、項目間の規則も確認してください。kongctlのplan成功だけではLua resolverの実行やclientパスの一致までは確認できません。宣言例のrepository専用設定は、任意で使うpackage builderが生成するOrca専用JSON instanceとは異なります。同じ配備へ両方を適用しません。
+
+## 3. DPでPlugin Streamingを有効にする
+
+既存のruntime設定を通して、対象DPへ次を追加します。
+
+```yaml
+environment:
+  KONG_CUSTOM_PLUGIN_STREAMING_ENABLED: "on"
+  KONG_UNTRUSTED_LUA: strict
+```
+
+これは環境変数の断片で、完全なCompose定義ではありません。CP接続、証明書、ライセンス、port、volume、他の設定は維持します。環境を変えた場合はDPを再起動又はrolloutしてください。既にStreamingが有効なら、このポリシー用のカスタムイメージは不要です。同じDPに設置済み`cost-mgmt-tagging`を重ねて読み込みません。
+
+## 4. 宣言的なplanを確認して適用する
+
+作成・更新用のplanを生成します。
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api post "/v1/ai-gateways/$GATEWAY_ID/custom-policies" --body-file dist/v0.1.0/installed/custom-policy.json
+kongctl --profile PROFILE_NAME --log-file /dev/null --no-telemetry plan --region REGION --mode apply --require-namespace cost-mgmt-tagging --base-dir "$(pwd)" -f local-config/policy.yaml --output-file local-config/plan.json
 ```
+
+保存したplanを適用前に確認します。新規導入では、ポリシー定義とglobal instanceの作成が想定されます。既存Gatewayや無関係な資源の作成・更新・削除が含まれていないことを確認してください。更新時はschema、handler、設定、有効状態を全体で確認します。`apply`は作成・更新を行い、省略した資源を自動削除しません。
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api post "/v1/ai-gateways/$GATEWAY_ID/policies" --body-file dist/v0.1.0/installed/policy.json
+kongctl --profile PROFILE_NAME --log-file /dev/null --no-telemetry apply --region REGION --plan local-config/plan.json -o text
 ```
 
-設置型の登録にはschemaだけを含み、handlerは含めません。Streaming専用の`konnect_policy.py apply`はこの方式へ使いません。同名があれば定義を比較して更新を計画し、作成要求を反復しません。
+kongctlは定義を、その定義を使うinstanceより先に適用します。書込結果が不明な場合は未解決として扱い、現状を確認してから次のplanを作ります。
 
-## 4. 独自のProject規則を配備する
-
-[examples/layout-policy.json](examples/layout-policy.json)はrepo・Bot・固定名の例です。rootは架空なので、実配置と名称へ置き換えてレビューします。実設定のpayloadはGit管理外、例えばignoredの`local-config/`へ置きます。
-
-`dist/`は検証済み配布物として維持します。生成JSONを編集するとmanifest/checksumが合わなくなるため、別のinstance payloadを選択した定義に対して検査します。
-
-```sh
-python3 -I -B scripts/validate_policy.py --definition dist/v0.1.0/streaming/custom-policy.json --policy local-config/policy.json
-```
-
-対象typeとinstanceを確認後、レビュー済みpayloadをpolicies APIへPOSTするか、照合したIDへ完全なpayloadをPUTします。必要な`name`、`display_name`、`type`、`global`、`condition`、`labels`を保持してください。既存instanceを更新する場合は、直前に照合したIDを`POLICY_ID`へ設定し、レビュー済みの完全なpayloadを送ります。
-
-```sh
-kongctl --log-file /dev/null --no-telemetry api put "/v1/ai-gateways/$GATEWAY_ID/policies/$POLICY_ID" --body-file local-config/policy.json
-```
-
-既定helperはこのpayloadを適用しません。rootを重ねる前に[導出順序](POLICY.ja.md#導出順序)を確認します。
+**既存定義には所有権の確認が必要です。** 名前が同じだけでは管理対象へ取り込めません。既存の定義やinstanceが未管理又は別namespaceなら、owner、完全な定義、labels、参照、復旧要件を確認してください。例を通すために予約済みの所有権metadataを上書きしません。Custom Policyのadoptionは別操作で、本書の新規導入手順では行いません。
 
 ## 5. 配備結果を確認する
 
-CPに保存した登録sourceとinstance設定を、レビュー済みファイルと比較します。その後、DP一覧を取得します。
+同じ宣言入力に、意図した差分が残っていないことを確認します。
 
 ```sh
-kongctl --log-file /dev/null --no-telemetry api get "/v1/ai-gateways/$GATEWAY_ID/nodes"
+kongctl --profile PROFILE_NAME --log-file /dev/null --no-telemetry diff --region REGION --mode apply --require-namespace cost-mgmt-tagging --base-dir "$(pwd)" -f local-config/policy.yaml -o text
 ```
 
-`meta.page.next`があれば`page[after]`で全pageを辿ります。APIが空の終端pageを返す場合も確認します。全対象DPが意図したCP config versionで`STATE_IN_SYNC`となったことを照合してください。
+続いて、全対象DPが意図したCP config versionで`STATE_IN_SYNC`となったことを確認します。既存のDP状態画面又はnodes APIを使い、一覧取得時は全pageを確認してください。CPの差分解消とDP同期は別の確認です。
 
-小さい制御された要求で、既知Project、明示Project、文脈不足の要求を確認します。応答、本文の維持、streamingの終端は、Costイベントと分けて確認します。request/session/timeを使って保存と対応付け、Project、model、認証主体、利用量を比較します。見つからないイベントは未照合であり、0使用量や照合成功にはしません。
+[最小クライアント構成](POLICY.ja.md#最小クライアント構成)では、DP同期を確認してから、旧Project lookupとランチャーによる独自Cost headerの生成を除去します。native情報と認証は維持し、接続・モデル・TLS等の固定設定は通常のクライアント設定へ置きます。新規client processで、起動時に注入された旧headerが残らないことを確認してください。除外したworkflow/Role/Issue等を別処理で補う必要はありません。
 
-ランチャーのheader変更は、設定を読み直す新規起動・再開から確認します。既存processは起動時設定を保持します。Policyによる導出と判断する前に、入口に明示Projectがないことも確認してください。
+対応するクライアントから、既知の作業パス、明示Project、文脈不足の3条件で制御された要求を送ります。期待する結果は、それぞれProject導出、明示値維持、導出なしです。最初の条件がクライアントの明示値で隠れていないことも確認します。通常応答とstreaming終端は、利用イベントの保存と分けて確認してください。
+
+request/session/timeを使って各イベントを対応付け、Project、model、認証主体、利用量を比較します。見つからないイベントは未照合であり、0使用量や保存成功にはしません。
+
+### ランチャーのタグを外した後にclientを確認する
+
+Policyの配備とclientの移行は分けて確認します。旧タグ生成を除去するときもnative情報、既存OAuth又はキー認証、TLSの信頼を維持します。固定の接続先とモデルは標準設定へ移し、導入済みclientに必要な認証adapterとruntime設定だけを残します。app-serverの起動にprofile選択を使う前に、その版が対応しているか確認してください。
+
+新規processで通常のストリーミング応答、読み取りtool往復、実効既定モデルを確認し、保存イベントのProject・session・client・認証主体を照合します。元clientファイルを保全し、復旧が必要なら変更後の内容が一致するファイルだけを戻します。[参照環境の移行結果](POLICY.ja.md#参照環境のクライアント移行2026-12-08)に実測範囲を示します。汎用のlauncher installerではありません。
 
 ## 更新・無効化・復旧
 
-既定Streaming instanceでは、次の操作が現在のconfig/conditionを保ったまま有効状態を変えます。
+同じYAMLを設定の正本として使います。featureや規則を編集するか、レビューしたsource版で参照先Luaを更新し、plan・確認・apply・検証を繰り返します。通常更新のために命令的helperへ切り替えません。
 
-```sh
-python3 -I -B scripts/konnect_policy.py disable --gateway-id GATEWAY_ID
-```
+無効化する場合は、manifestの`policies[].enabled: false`を宣言し、確認したplanを適用します。戻す場合は`true`へ変更してplan/applyします。定義を残したまま、望む状態をYAMLで管理できます。
 
-```sh
-python3 -I -B scripts/konnect_policy.py enable --gateway-id GATEWAY_ID
-```
-
-更新前に旧登録、handler、設定、hashを保全します。`apply`は別内容を拒否するため、schemaが同じhandler更新にも、レビューした完全な更新payloadを使います。書込後はCP保存値、DP同期、基準要求を確認し、結果不明の書込を自動再送しません。
+旧版へ戻す場合は、以前のレビュー済みmanifestと対応するLuaを復元し、新しいapply planを生成します。既存GatewayのUUIDとnamespaceは維持します。旧版がクライアントのProject入力を必要とする場合は、新resolverを無効にする前にその入力を戻してください。復旧後もDP同期、要求、イベントを確認します。
 
 ### schemaを別typeへ移す
 
-参照中schemaの変更には段階移行が必要です。例えば`cost-mgmt-tagging-layouts`という別名の登録を作り、登録nameとschema内nameを揃え、同じname/typeと新規則を持つinstanceを用意します。`validate_policy.py --definition ... --policy ...`で両方を検査します。既定helperはこのaliasを扱いません。
+定義の名前とinstalled/streamingの種別は変更できません。置き換える場合は別名の定義と一致するschema名を宣言し、instanceを新typeへ向けます。Luaも別ファイルにして`!file`で参照し、置換内容と参照関係を確認してから適用します。
 
-1. 旧instanceを復旧元に残して新type/instanceを作成します。両方を一時的に有効にする場合は、重なるパスで同じProjectになることを確認し、同優先度の実行順に依存しません。
-2. CP内容と全対象DPの同期を確認します。
-3. 検証済みのランチャー配置だけ明示Project送信を止めます。他設定と復旧用原本は保持します。
-4. 旧instanceを無効化し、同期後の新規要求と保存イベントを確認します。
+旧・新instanceを一時的に重ねる場合は結果を一致させ、同優先度の実行順には依存しません。旧定義の削除を考える前に、参照をなくします。通常配備はapply modeなので、YAMLから消すだけでは資源は削除されません。このポリシーの片付けに、組織全体のsyncを使わないでください。
 
-旧経路へ戻す時は、旧instanceを有効にして同期し、旧版で解決できない配置のランチャー入力を復元してから、新instanceを無効にして再確認します。旧入力がないまま新resolverを先に止めないでください。旧typeは参照と復旧要件を確認するまで保持します。
+## カスタムDPイメージで配備する
 
-DP設置型では、全DPで旧packageと旧設定へ戻し、通常手順でreloadします。試験用Model・Provider・mockは逆依存順で撤去します。稼働Policyを保持する判断と、試験資源を片付ける判断は分けます。
+**DP設置型**が必要な場合の代替方式です。共通Luaを使い、Streamingでhandlerを配布する代わりに自分のイメージへ含めます。どちらの方式でも定義とinstanceは宣言的に登録します。
 
-## 問題を切り分ける
+[`docker/Dockerfile`](docker/Dockerfile)は、handler、schema、MITライセンスだけをbase imageへコピーします。rootの`.dockerignore`はbuild contextもこれらの入力とrecipeに限定し、資格情報、ローカル設定、試験証拠を除外します。
+
+```dockerfile
+ARG BASE_IMAGE=kong/kong-ai-gateway:2.3.2
+FROM ${BASE_IMAGE}
+USER root
+COPY kong/plugins/cost-mgmt-tagging/handler.lua kong/plugins/cost-mgmt-tagging/schema.lua /usr/local/share/lua/5.1/kong/plugins/cost-mgmt-tagging/
+COPY LICENSE /usr/local/share/licenses/cost-mgmt-tagging/LICENSE
+ENV KONG_PLUGINS=bundled,cost-mgmt-tagging
+USER kong
+```
+
+必要なbase imageを用意し、repository rootから構築します。
+
+```sh
+docker build --pull=false -f docker/Dockerfile -t cost-mgmt-tagging-dp:0.1.0 .
+```
+
+Gateway接続やprovider通信なしでmodule読込を確認します。
+
+```sh
+docker run --rm --pull never --network none --entrypoint /usr/local/openresty/bin/resty cost-mgmt-tagging-dp:0.1.0 -e 'local h=require("kong.plugins.cost-mgmt-tagging.handler"); assert(h.VERSION=="0.1.0" and type(h.rewrite)=="function"); print("policy module loaded")'
+```
+
+既存の配備定義を使い、全対象DPへこのイメージをrolloutします。接続設定と秘密はイメージの外で管理します。Dockerfileは`KONG_PLUGINS=bundled,cost-mgmt-tagging`を設定するため、他にも設置済みPluginを使っている場合は、それらを含む完全な一覧を指定してください。base imageのentrypointと起動コマンドは継承します。
+
+設置型のmanifestを準備します。
+
+```sh
+cp deploy/installed.yaml local-config/policy.yaml
+```
+
+Streamingの手順と同じくGateway UUIDとProject規則を設定します。定義は`type: installed`とschemaを持ち、コードはイメージが提供するためhandler fieldを含めません。イメージのrollout後、同じ宣言的plan/apply/diffとDP・要求確認を行います。
+
+2つのmanifestは代替です。同じ定義名で両方を適用せず、既存定義のtypeを`streaming`から`installed`へ変更しません。方式切替には、別の定義名と段階的なDP rolloutを計画してください。設置型の置換では、その新しいPlugin名の配下にLua moduleも必要です。同梱Dockerfileが設置するのは元の名前だけです。復旧時は旧イメージと対応する宣言設定を両方戻します。
+
+## 失敗した段階で切り分ける
 
 | 状況 | 確認すること |
 |---|---|
-| Projectが付かない | feature、client入力、パス規則、[制限](POLICY.ja.md#制限と信頼境界)を確認する。 |
-| 既存Projectが変わらない | 空値・重複を含め既存値を優先する仕様。 |
-| CPは一致するが旧動作になる | 全DPの同期/版と、client processに残る旧headerを確認する。 |
-| helperが既存Policyを拒否する | 定義・scope・config・conditionを比較し、上書きではなく更新/移行手順へ進む。 |
-| 配備できたがCostを照合できない | 応答・タグ・保存を分け、識別子と検索範囲を保全する。 |
+| CLIが`custom_policies`を拒否する | kongctlの版と`kongctl explain ai_gateways.custom_policies`を確認する。旧版には必要な対応がない。 |
+| `!file`を読めない | manifestからの相対パスと、`--base-dir`で指定したrepository境界を確認する。 |
+| planで所有権の競合になる | namespaceと既存ownerを確認する。名前一致だけでadoptionはできない。 |
+| CPは一致するが旧動作になる | 全DPの版・同期と、設置型ならイメージも確認する。 |
+| Projectが付かない | 有効feature、client情報、[POLICY](POLICY.ja.md#制限と信頼境界)のパス規則を確認する。 |
+| 応答は成功したがイベントを照合できない | 識別子と検索範囲を保全し、保存を別の未解決確認として扱う。 |
 
-Konnectへ配備しない隔離試験は[POLICY](POLICY.ja.md#テストの実行)を参照してください。
+隔離した動作試験と配布物試験は[POLICY](POLICY.ja.md#テストの実行)を参照してください。配備後の要求確認を補うもので、それに代わる試験ではありません。

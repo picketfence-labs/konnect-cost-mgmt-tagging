@@ -50,12 +50,12 @@ def main():
             if path.is_symlink() or (path.is_file() and relative not in expected) or (path.is_dir() and relative not in {'streaming', 'installed'}):
                 raise SystemExit('生成先に想定外の要素があります: ' + relative)
     output.mkdir(parents=True, exist_ok=True)
-    sources = [ROOT / p for p in ['README.md', 'README.ja.md', 'INSTRUCTION.md', 'INSTRUCTION.ja.md', 'POLICY.md', 'POLICY.ja.md', 'CHANGELOG.md', 'CHANGELOG.ja.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md'] + [rockspec]]
+    sources = [ROOT / p for p in ['README.md', 'README.ja.md', 'INSTRUCTION.md', 'INSTRUCTION.ja.md', 'POLICY.md', 'POLICY.ja.md', 'CHANGELOG.md', 'CHANGELOG.ja.md', 'LICENSE', 'AGENTS.md', 'CLAUDE.md', '.dockerignore'] + [rockspec]]
     # ignored/untrackedな要求captureやローカル設定は、拡張子が同じでも配布しない。
-    tracked = subprocess.run(['git', 'ls-files', '-z', '--', 'kong', 'docs', 'tests', 'scripts', 'examples'],
+    tracked = subprocess.run(['git', 'ls-files', '-z', '--', 'kong', 'docs', 'tests', 'scripts', 'examples', 'deploy', 'docker'],
                              cwd=ROOT, capture_output=True, check=True).stdout.decode().split('\0')
     sources += [ROOT / name for name in tracked if name
-                and (Path(name).suffix in {'.lua', '.json', '.md', '.py'} or Path(name).name == 'Dockerfile.package-test')
+                and (Path(name).suffix in {'.lua', '.json', '.md', '.py', '.yaml', '.yml'} or Path(name).name in {'Dockerfile.package-test', 'Dockerfile'})
                 and '__pycache__' not in Path(name).parts]
     archive = output / (name + '.tar.gz')
     data = io.BytesIO()
@@ -81,12 +81,12 @@ def main():
         (directory / 'LICENSE').write_bytes(read_source(ROOT / 'LICENSE'))
         (directory / 'schema.lua').write_text(schema)
         definition = {'name': 'cost-mgmt-tagging', 'type': mode,
-                      'display_name': 'Cost Management汎用タグ付け', 'schema': schema}
+                      'display_name': 'Cost Management project tagging', 'schema': schema}
         if mode == 'streaming':
             (directory / 'handler.lua').write_text(handler)
             definition['handler'] = handler
         (directory / 'custom-policy.json').write_text(json.dumps(definition, ensure_ascii=False, indent=2) + '\n')
-        policy = {'name': 'cost-mgmt-tagging', 'display_name': 'Cost Management汎用タグ付け',
+        policy = {'name': 'cost-mgmt-tagging', 'display_name': 'Cost Management project tagging',
                   'type': 'cost-mgmt-tagging', 'global': True, 'enabled': True,
                   'config': {'client': 'all', 'features': {'orca_project': True}}}
         (directory / 'policy.json').write_text(json.dumps(policy, ensure_ascii=False, indent=2) + '\n')

@@ -10,3 +10,5 @@ Read [POLICY.md](POLICY.md) before changing configuration or runtime behavior. R
 - Keep English as the primary human-facing documentation and maintain corresponding Japanese editions. Match commands, defaults, constraints, and claims across languages. Source identifiers and command names remain unchanged.
 - Package both languages and check navigation whenever documentation paths change. Keep compatibility links from previous document paths.
 - Record only commands and results supported by actual tools and evidence. Do not turn historical test success into a claim of complete runtime or Cost-event coverage.
+
+- Deployment uses the declarative manifests under `deploy/` with standard kongctl plan/apply. Keep Plugin Streaming as the primary guide. The legacy imperative helper is not a prerequisite for deployment. Preserve external Gateway references and namespace boundaries.

@@ -1,0 +1,32 @@
+# Copy to local-config/policy.yaml and replace the Gateway UUID and path root.
+# Choose one distribution method; do not apply both manifests.
+_defaults:
+  kongctl:
+    namespace: cost-mgmt-tagging
+ai_gateways:
+  - ref: target-gateway
+    _external:
+      id: REPLACE_WITH_GATEWAY_UUID
+    custom_policies:
+      - ref: cost-mgmt-tagging-definition
+        name: cost-mgmt-tagging
+        display_name: Cost Management project tagging
+        type: installed
+        schema: !file ../kong/plugins/cost-mgmt-tagging/schema.lua
+    policies:
+      - ref: cost-mgmt-tagging-instance
+        name: cost-mgmt-tagging
+        display_name: Cost Management project tagging
+        type: cost-mgmt-tagging
+        global: true
+        enabled: true
+        config:
+          client: all
+          features:
+            orca_project: false
+            repository_project: true
+            bot_project: false
+          project_rules:
+            - feature: repository_project
+              root: /home/example/repos
+              mode: repository
