@@ -1,0 +1,39 @@
+{
+  "name": "cost-mgmt-tagging",
+  "display_name": "Cost Management汎用タグ付け",
+  "type": "cost-mgmt-tagging",
+  "global": true,
+  "enabled": true,
+  "config": {
+    "client": "all",
+    "features": {
+      "orca_project": true,
+      "repository_project": true,
+      "bot_project": true
+    },
+    "project_rules": [
+      {
+        "feature": "repository_project",
+        "root": "/home/example/repos",
+        "mode": "repository"
+      },
+      {
+        "feature": "repository_project",
+        "root": "/home/example/repos/vault",
+        "mode": "fixed",
+        "project": "main"
+      },
+      {
+        "feature": "bot_project",
+        "root": "/home/example/.orca/bots",
+        "mode": "bot"
+      },
+      {
+        "feature": "bot_project",
+        "root": "/home/example/.orca/bots/bot-2",
+        "mode": "fixed",
+        "project": "orca-bot-vault"
+      }
+    ]
+  }
+}

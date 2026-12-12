@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "headers": [
+    [
+      "content-type",
+      "application/json"
+    ],
+    [
+      "x-claude-code-session-id",
+      "fixture-claude-session-a"
+    ]
+  ],
+  "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+}

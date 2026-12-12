@@ -1,0 +1,739 @@
+{
+  "source": "実Codex0.174.0の7要求で確認したnative環境形状を合成化",
+  "cases": [
+    {
+      "id": "FB-01",
+      "title": "空workspacesの通常要求を本文cwdで解決",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "FB-02",
+      "title": "workspaces欠落とnested cwdを本文で解決",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\"}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a/src</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "FB-03",
+      "title": "compact要求の本文cwdを解決",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"compaction\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "FB-04",
+      "title": "明示Projectはfallback前にスキップ",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ],
+            [
+              "ai-cost-project",
+              "caller-project"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "preserve",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_values": [
+            "caller-project"
+          ],
+          "worktree_extraction_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "FB-05",
+      "title": "有効headerがあれば不正本文でも読まない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {\"/home/fixture/orca/workspaces/example-repo/project-a\": {}}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "forbidden",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    },
+    {
+      "id": "FB-06",
+      "title": "曖昧headerを本文で上書きしない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {\"/home/fixture/orca/workspaces/example-repo/project-a\": {}, \"/home/fixture/orca/workspaces/example-repo/project-b\": {}}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-07",
+      "title": "壊れたmetadataを本文で救済しない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-08",
+      "title": "prewarmを通常要求fallbackへ含めない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"prewarm\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-09",
+      "title": "native sessionがない要求で本文を読まない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "forbidden",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-10",
+      "title": "引用中のenvironment_contextを採らない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"引用例\\n<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-11",
+      "title": "矛盾する本文cwdは欠測",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}, {\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-b</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-12",
+      "title": "tool出力のcwdを採らない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"input\": [{\"type\": \"function_call_output\", \"call_id\": \"fixture\", \"output\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-13",
+      "title": "別clientの本文をCodexとして採らない",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\":\"fixture-claude-model\",\"max_tokens\":8,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"# Environment\\nYou have been invoked in the following environment:\\n - Primary working directory: /home/fixture/orca/workspaces/example-repo/project-a\\n - Is a git repository: true\"}]},{\"role\":\"user\",\"content\":\"合成試験入力\"}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "none",
+          "body_read": "allowed",
+          "project_write_calls": 0,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false
+        }
+      ]
+    },
+    {
+      "id": "FB-14",
+      "title": "native XML文字参照をパス値へ戻す",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project&amp;a</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project&a"
+        }
+      ]
+    },
+    {
+      "id": "FB-15",
+      "title": "同Worktreeのcwd更新は同じProject",
+      "kind": "request",
+      "requirements": [
+        "R-NATIVE",
+        "R-WORKTREE"
+      ],
+      "status": "not_run",
+      "config": {
+        "client": "all",
+        "features": {
+          "orca_project": true
+        }
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "x-codex-turn-metadata",
+              "{\"session_id\": \"00000000-0000-4000-8000-000000000001\", \"request_kind\": \"turn\", \"workspaces\": {}}"
+            ],
+            [
+              "session-id",
+              "fixture-codex-session-a"
+            ]
+          ],
+          "body": "{\"model\": \"fixture-model\", \"input\": [{\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a</cwd>\\n</environment_context>\"}]}, {\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"<environment_context>\\n  <cwd>/home/fixture/orca/workspaces/example-repo/project-a/nested</cwd>\\n</environment_context>\"}]}]}"
+        }
+      ],
+      "expected": [
+        {
+          "project_action": "set",
+          "body_read": "allowed",
+          "project_write_calls": 1,
+          "body_bytes": "unchanged",
+          "other_headers": "unchanged",
+          "policy_response_exit_calls": 0,
+          "uncaught_exception": false,
+          "project_value": "project-a"
+        }
+      ]
+    }
+  ]
+}

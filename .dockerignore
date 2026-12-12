@@ -1,0 +1,14 @@
+# Send only runtime source, image recipe, and license to the builder.
+*
+!LICENSE
+!docker/
+docker/*
+!docker/Dockerfile
+!kong/
+kong/*
+!kong/plugins/
+kong/plugins/*
+!kong/plugins/cost-mgmt-tagging/
+kong/plugins/cost-mgmt-tagging/*
+!kong/plugins/cost-mgmt-tagging/handler.lua
+!kong/plugins/cost-mgmt-tagging/schema.lua
